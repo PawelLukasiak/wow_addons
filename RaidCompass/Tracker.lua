@@ -21,9 +21,16 @@ function RC:RefreshCurrentMap()
   return true
 end
 
+-- Continent / world maps are useless in a mini map. Inside an instance that has no map of
+-- its own (all Classic and TBC instances in 3.3.5a) SetMapToCurrentZone() falls back to the
+-- continent, so treat those as "no map".
+local CONTINENT_MAPS = { world = true, cosmic = true, azeroth = true, kalimdor = true,
+  expansion01 = true, northrend = true }
+
 function RC:GetMapState()
   local mapFile = GetMapInfo()
   local level = GetCurrentMapDungeonLevel and GetCurrentMapDungeonLevel() or 0
+  if not mapFile or mapFile == "" or CONTINENT_MAPS[mapFile:lower()] then return nil, 0 end
   return mapFile, level or 0
 end
 

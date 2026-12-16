@@ -39,6 +39,10 @@ lua tools/test_addon.lua    # ALL TESTS PASSED
 W grze: `/reload` po zmianie istniejących plików, restart gry po dodaniu nowego pliku do `.toc`.
 Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.
 
+**Wersja:** przy każdej zmianie podbij `## Version` w `.toc` (np. 1.1.0 → 1.1.1, nowe funkcje → 1.2.0).
+Addon czyta ją z `.toc`, pokazuje w tytule przewodnika, w opcjach i w komunikacie po zalogowaniu,
+więc w grze od razu widać, czy wczytała się nowa wersja.
+
 ## Typowe zmiany
 
 **Poprawka taktyki** – edytuj plik instancji w `RaidCompass/Data/` (format: `docs/DATA_FORMAT.md`).

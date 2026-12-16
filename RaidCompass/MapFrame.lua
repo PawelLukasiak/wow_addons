@@ -156,7 +156,8 @@ end
 
 local noMap = map:CreateFontString(nil, "OVERLAY")
 noMap:SetFontObject(RC.fonts.small)
-noMap:SetPoint("CENTER")
+noMap:SetPoint("LEFT", map, "LEFT", 6, 0)
+noMap:SetPoint("RIGHT", map, "RIGHT", -6, 0)
 noMap:SetTextColor(0.7, 0.7, 0.7)
 
 local overlay = CreateFrame("Frame", nil, map)
@@ -247,6 +248,7 @@ function RC:LayoutMap()
   local db = RaidCompassDB.map
   local w = math.max(180, math.min(700, db.width or 280))
   local h = math.floor(w * MAP_H / MAP_W + 0.5)
+  if not M.mapKey then h = 40 end -- no map: just a slim strip with a note, tips stay below
   map:SetWidth(w)
   map:SetHeight(h)
   M:SetWidth(w + PAD * 2)
@@ -292,6 +294,7 @@ function RC:RefreshMapTextures(force)
     M.mapKey = key
     setTiles(mapFile, level)
     self:UpdateMapTitle()
+    self:LayoutMap()
   end
 end
 

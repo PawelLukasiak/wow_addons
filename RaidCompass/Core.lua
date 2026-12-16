@@ -2,7 +2,8 @@
 RaidCompass = RaidCompass or {}
 local RC = RaidCompass
 
-RC.version = "1.0.0"
+-- single source of truth: "## Version" in RaidCompass.toc (bump it with every change)
+RC.version = (GetAddOnMetadata and GetAddOnMetadata("RaidCompass", "Version")) or "?"
 RC.instances = RC.instances or {}
 RC.instByKey = {}
 RC.npcIndex = {}

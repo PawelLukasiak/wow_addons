@@ -33,7 +33,7 @@ tinsert(UISpecialFrames, "RaidCompassGuide")
 local titleText = G:CreateFontString(nil, "OVERLAY")
 titleText:SetFontObject(RC.fonts.title)
 titleText:SetPoint("TOPLEFT", G, "TOPLEFT", 20, -18)
-titleText:SetText("|cff33ccffRaid|r|cffffd100Compass|r")
+titleText:SetText("|cff33ccffRaid|r|cffffd100Compass|r |cff9d9d9dv" .. RC.version .. "|r")
 
 local close = CreateFrame("Button", nil, G, "UIPanelCloseButton")
 close:SetPoint("TOPRIGHT", G, "TOPRIGHT", -6, -6)
