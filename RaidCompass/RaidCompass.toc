@@ -1,0 +1,27 @@
+## Interface: 30300
+## Title: |cff33ccffRaid|r|cffffd100Compass|r
+## Notes: Raid leader helper: mini map, boss tactics, raid tools and instance trivia (EN/PL).
+## Notes-plPL: Pomocnik lidera raidu: mini mapa, taktyki bossów, narzędzia raidowe i ciekawostki (PL/EN).
+## Author: Pawel
+## Version: 1.0.0
+## SavedVariables: RaidCompassDB
+## SavedVariablesPerCharacter: RaidCompassCharDB
+
+Locales.lua
+Core.lua
+Data\Naxxramas.lua
+Data\ObsidianSanctum.lua
+Data\EyeOfEternity.lua
+Data\VaultOfArchavon.lua
+Data\Onyxia.lua
+Data\Ulduar.lua
+Data\TrialOfTheCrusader.lua
+Data\IcecrownCitadel.lua
+Data\RubySanctum.lua
+Tracker.lua
+Tools.lua
+Sync.lua
+MapFrame.lua
+GuideFrame.lua
+Minimap.lua
+Options.lua
