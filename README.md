@@ -36,7 +36,12 @@ Vault of Archavon, Onyxia, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby
 
 Komendy: `/rc help`. Opcje: Interface → AddOns → RaidCompass.
 
+📖 **Pełna instrukcja:** [docs/RaidCompass_INSTRUKCJA.md](docs/RaidCompass_INSTRUKCJA.md)
+
 ### Rozwój
+
+Struktura repo, cykl pracy i ograniczenia API 3.3.5: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+
 - `lua tools/validate.lua` – sprawdza dane raidów (format: `docs/DATA_FORMAT.md`)
 - `lua tools/test_addon.lua` – test offline z zaślepkami API WoW 3.3.5 (ładowanie, UI, walka, pull, sync)
 - `python3 tools/make_media.py` – generuje tekstury w `RaidCompass/Media`

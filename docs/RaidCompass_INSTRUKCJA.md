@@ -1,0 +1,187 @@
+# RaidCompass – instrukcja
+
+Pomocnik lidera raidu do WoW 3.3.5a. Zawiera mini mapę instancji, taktyki bossów po polsku
+i angielsku, narzędzia raidowe i ciekawostki o instancjach.
+
+---
+
+## 1. Instalacja
+
+1. W folderze repo uruchom:
+   ```bash
+   ./deploy.sh RaidCompass
+   ```
+   Skrypt najpierw sprawdza dane, a potem kopiuje addon do `/Users/Pawel/Projects/wow/Interface/AddOns/RaidCompass`.
+2. W grze, na ekranie wyboru postaci, kliknij **AddOns** i sprawdź, czy RaidCompass jest włączony.
+   Jeśli addon jest oznaczony jako „Out of date”, zaznacz „Load out of date AddOns”.
+3. Po zalogowaniu na czacie pojawi się komunikat `RaidCompass: v1.0.0 załadowany...`.
+
+Jeśli gra była już włączona, zmiany w plikach `.lua` wczytasz komendą `/reload`.
+Nowe pliki (np. dodany raid w `.toc`) wymagają pełnego restartu gry.
+
+---
+
+## 2. Szybki start
+
+| Co | Jak |
+|---|---|
+| Przewodnik raidowy | `/rc` lub lewy klik na ikonie mapy przy minimapie |
+| Mini mapa | `/rc map` lub prawy klik na ikonie |
+| Opcje | `/rc options`, środkowy klik na ikonie albo Interface → AddOns → RaidCompass |
+| Zmiana języka | `/rc lang pl` / `/rc lang en` albo przycisk **PL/EN** w przewodniku |
+| Lista komend | `/rc help` |
+
+Po wejściu do obsługiwanego raidu addon sam wybiera instancję i pierwszego niezabitego bossa
+i otwiera mini mapę (można to wyłączyć w opcjach).
+
+**Obsługiwane raidy (57 bossów):** Naxxramas, Obsidian Sanctum, Eye of Eternity, Vault of Archavon,
+Onyxia's Lair, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby Sanctum.
+
+---
+
+## 3. Mini mapa
+
+```
+┌────────────────────────────────────────────┐
+│ 3/12 Gunship Battle   0:42  < >  K ! ? x   │  ← nagłówek
+│ ┌────────────────────────────────────────┐ │
+│ │   mapa instancji (aktualne piętro)     │ │
+│ │   ▲ Ty   • raid   ☠ wybrany boss       │ │
+│ │   ● 1,2,3 inni bossowie   ★ pinezki    │ │
+│ └────────────────────────────────────────┘ │
+│ • kluczowe punkty / notatki roli           │  ← podpowiedzi
+└────────────────────────────────────────────┘
+```
+
+**Nagłówek**
+- `3/12 Nazwa` – numer i nazwa wybranego bossa (✓ = zabity w tym ID).
+- Czas na czerwono to czas trwania walki, na zielono odliczanie do pulla.
+- `<` `>` – poprzedni / następny boss.
+- `K` – tryb podpowiedzi pod mapą: **K** kluczowe punkty → **T** tank → **H** healer → **D** DPS → **L** lider
+  (prawy klik cofa).
+- `!` – wyślij kluczowe punkty na czat (prawy klik: pierwszy punkt jako raid warning).
+- `?` – otwórz przewodnik, `x` – zamknij mapę.
+- Przeciągnij nagłówek, żeby przesunąć okno. Prawy klik na nagłówku otwiera menu.
+
+**Mapa**
+| Akcja | Efekt |
+|---|---|
+| Kółko myszy | zoom 1×–4× (mapa podąża za Tobą) |
+| Najechanie kursorem | podpowiedź: gracz / boss / pinezka |
+| Klik na znaczniku bossa | wybiera tego bossa |
+| **Shift + klik** | dodaje pinezkę z notatką (np. „heal stack”) |
+| **Ctrl + klik** | usuwa najbliższą pinezkę |
+| Prawy klik | menu (pozycja bossa, ikona pinezki, udostępnij mapę, blokada, zoom, pomoc) |
+| Uchwyt w prawym dolnym rogu | zmiana rozmiaru |
+
+**Znaczniki bossów** zapisują się same. Addon zapamiętuje Twoją pozycję, gdy zaczynasz walkę
+z bossem, i poprawia ją po zabiciu. Przy pierwszym wejściu do raidu mapa jest więc pusta i
+wypełnia się po kolejnych bossach. Ręcznie ustawisz pozycję z menu pod prawym klikiem:
+„Ustaw tutaj pozycję” albo „na mojej pozycji”. Ręcznie ustawionych pozycji addon już nie nadpisuje.
+
+---
+
+## 4. Przewodnik
+
+Po lewej jest lista bossów wybranego raidu. Raid zmienisz przyciskiem nad listą.
+- Lewy klik na bossie go wybiera, prawy przełącza oznaczenie „zabity / żywy”.
+- **Przegląd instancji** (na górze listy) pokazuje opis raidu, rady dla lidera, ciekawostki i statystyki wszystkich bossów.
+
+**Zakładki**
+| Zakładka | Zawartość |
+|---|---|
+| Taktyka | kluczowe punkty, heroic / hard mode, rady dla lidera |
+| Role | osobno tank, healer, DPS |
+| Lider | przydziały i ustawienie, aktualny skład grupy (klasy, martwi, offline), ogólne rady |
+| Ciekawostki | fakty o bossie i instancji (lore, osiągnięcia, historia) |
+| Statystyki | zabicia, wipe'y, rekord i ostatni czas, zgony z ostatniej walki |
+
+**Pasek narzędzi (dół okna)**
+| Przycisk | Lewy klik | Prawy klik |
+|---|---|---|
+| Ogłoś taktykę | kluczowe punkty na czat | raid warning (w zakładce Role: notatki tank/heal/dps) |
+| Raid Warning | najważniejszy punkt jako /rw | – |
+| Ciekawostka | losowa ciekawostka na czat | – |
+| Kanał | zmiana kanału ogłoszeń | wstecz |
+| Pull 10s | odliczanie: /rw „Pull za 10 sek!”, potem 5…1 na raid i „PULL!” | anuluj |
+| Ready check | ready check (lider/assist) | – |
+| Buffy | lista brakujących buffów u Ciebie | raport na czat raidu |
+| Zgony | pierwsze zgony z ostatniej walki | raport na czat raidu |
+| Ikony ☠ ✖ ■ … | ikona raidowa na Twój target (X usuwa) | – |
+
+**Kanał „Auto”** wysyła na raid, a gdy go nie ma, na party. Poza grupą wiadomość widzisz tylko Ty.
+Raid warning wymaga lidera albo assista, inaczej wiadomość idzie zwykłym czatem raidu.
+
+**Sprawdzanie buffów** obejmuje tylko buffy, które ktoś w raidzie może dać: Fortitude (kapłan),
+Mark of the Wild (druid), Kings (paladyn), Intellect (mag). Do tego flask i jedzenie (Well Fed).
+Nazwy biorą się z ID czarów, więc działa to na każdym języku klienta.
+
+---
+
+## 5. Automatyka i statystyki
+
+- **Wykrywanie raidu:** po nazwie pliku mapy (np. `IcecrownCitadel`) albo nazwie strefy.
+- **Wykrywanie bossa:** po targecie, ramkach bossów i combat logu (ID NPC), także gdy targetuje go ktoś inny.
+- **Walka:** start, gdy boss pojawi się w walce. Kill, gdy boss zginie (przy radach, np. Four Horsemen,
+  muszą zginąć wszyscy). Wipe, gdy cały raid wyjdzie z walki, a boss żyje.
+- **Bossowie, którzy się poddają** (Hodir, Thorim, Freya, Mimiron, Algalon, Valithria, Gunship,
+  Faction Champions): addon liczy kill, jeśli po walce żyje co najmniej połowa raidu. W razie pomyłki
+  popraw to prawym klikiem na liście bossów.
+- **Log zgonów:** kto zginął, kiedy i od czego (ostatni otrzymany cios).
+- **Oznaczenia zabitych** dotyczą postaci i znikają same po 7 dniach. Ręcznie wyczyścisz je przez `/rc reset`.
+- Statystyki (zabicia, wipe'y, rekordy) są wspólne dla wszystkich Twoich postaci.
+
+---
+
+## 6. Synchronizacja z raidem
+
+Gracze, którzy też mają RaidCompass, dostają od lidera lub assista:
+- **wybór bossa** – gdy lider kliknie bossa, wszystkim przełącza się mapa i podpowiedzi;
+- **pinezki** – dodane przez lidera/assista pojawiają się u wszystkich;
+- **całą mapę** – opcja „Udostępnij mapę raidowi” wysyła pinezki i pozycje bossów z aktualnego piętra.
+
+Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizacji można wyłączyć w opcjach.
+
+---
+
+## 7. Jak prowadzić raid z RaidCompass (przykład)
+
+1. Przed raidem: `/rc`, wybierz raid i przeczytaj **Przegląd instancji** (kolejność, trash, rady).
+2. Przed bossem:
+   - zakładka **Lider**: przydziel tanki i healerów i sprawdź skład;
+   - **Buffy** prawym klikiem wyślą raidowi listę braków;
+   - **Ogłoś taktykę** wyśle kluczowe punkty na czat raidu;
+   - Shift+klik na mapie: postaw pinezki („tanki tu”, „rangedzi tu”) i **Udostępnij mapę**.
+3. **Ready check**, potem **Pull 10s**.
+4. W trakcie walki trzymaj otwartą mini mapę: widać czas walki, ustawienie raidu i podpowiedzi.
+5. Po wipe: **Zgony** prawym klikiem pokażą raidowi, kto padł pierwszy i od czego.
+6. Po killu addon pokaże czas (i ewentualny rekord), a po 3 sekundach sam przełączy się na następnego bossa.
+
+---
+
+## 8. Opcje
+
+| Opcja | Domyślnie |
+|---|---|
+| Automatyczny wybór raidu i bossa | wł. |
+| Otwieraj mini mapę po wejściu do raidu | wł. |
+| Podążaj za wyborem lidera / wysyłaj mój wybór | wł. / wł. |
+| Prefiks `[RaidCompass]` w ogłoszeniach | wł. |
+| Usuń polskie znaki | wył. |
+| Blokada mapy, raid na mapie, podpowiedzi pod mapą | wył. / wł. / wł. |
+| Szerokość, skala i przezroczystość mapy | 280 / 1.0 / 1.0 |
+| Czas pulla | 10 s |
+
+---
+
+## 9. Problemy i rozwiązania
+
+| Problem | Rozwiązanie |
+|---|---|
+| Zamiast polskich liter są puste miejsca | Opcje → „Usuń polskie znaki” |
+| Mapa pokazuje „Brak mapy” | ta strefa nie ma mapy w kliencie (np. niektóre małe instancje) |
+| Mapa skacze albo pokazuje złe piętro | inny addon (np. Carbonite) zmienia mapę świata. Zamknij i otwórz dużą mapę (M) |
+| Zły boss oznaczony jako zabity | prawy klik na bossie w przewodniku albo `/rc reset` |
+| Okno uciekło poza ekran | `/rc resetpos` |
+| Raid warning nie działa | musisz być liderem albo assistem |
+| Lua error | włącz `/console scriptErrors 1`, zrób zrzut i dodaj go do zgłoszenia |

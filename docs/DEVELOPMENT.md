@@ -1,0 +1,63 @@
+# Praca z repo
+
+## Układ
+
+```
+wow_addons/
+├── RaidCompass/            # addon (folder = nazwa addonu = nazwa .toc)
+│   ├── RaidCompass.toc     # metadane + kolejność ładowania plików
+│   ├── Locales.lua         # teksty interfejsu PL/EN
+│   ├── Core.lua            # namespace, SavedVariables, eventy, timer, czat, wybór bossa, /rc
+│   ├── Data/*.lua          # taktyki i ciekawostki – jeden plik na raid
+│   ├── Tracker.lua         # wykrywanie raidu/bossa, walki, kille, wipe'y, zgony, pozycje, pinezki
+│   ├── Tools.lua           # ogłoszenia, pull, ready check, buffy, zgony, ikony
+│   ├── Sync.lua            # komunikacja addon↔addon (prefiks "RaidCompass")
+│   ├── MapFrame.lua        # mini mapa
+│   ├── GuideFrame.lua      # okno przewodnika
+│   ├── Minimap.lua         # przycisk przy minimapie
+│   ├── Options.lua         # panel Interface → AddOns
+│   └── Media/              # tekstury TGA (generowane przez tools/make_media.py)
+├── tools/
+│   ├── validate.lua        # walidacja danych raidów
+│   ├── test_addon.lua      # test offline z zaślepkami API WoW 3.3.5
+│   └── make_media.py       # generator tekstur
+├── docs/                   # instrukcje
+└── deploy.sh               # kopiowanie repo → folder gry
+```
+
+## Cykl pracy
+
+```bash
+lua tools/validate.lua      # dane raidów: 0 errors
+lua tools/test_addon.lua    # ALL TESTS PASSED
+./deploy.sh                 # kopia do /Users/Pawel/Projects/wow/Interface/AddOns
+```
+
+W grze: `/reload` po zmianie istniejących plików, restart gry po dodaniu nowego pliku do `.toc`.
+Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.
+
+## Typowe zmiany
+
+**Poprawka taktyki** – edytuj `RaidCompass/Data/<Raid>.lua` (format: `docs/DATA_FORMAT.md`).
+Linie `keys` mają max 200 znaków, bez `|` i bez nowych linii (idą na czat).
+
+**Nowy raid** – nowy plik w `Data/`, dopisz go w `RaidCompass.toc` po `Core.lua`, a przed `Tracker.lua`.
+
+**Nowy tekst interfejsu** – klucz w obu tabelach w `Locales.lua`, a w kodzie użyj `L.KLUCZ`.
+
+**Nowy addon** – nowy folder `NazwaAddonu/` z plikiem `NazwaAddonu.toc` (`## Interface: 30300`).
+`./deploy.sh` sam wykryje każdy folder, w którym jest plik `.toc` o tej samej nazwie.
+
+## Ograniczenia WoW 3.3.5a (Lua 5.1)
+
+- Brak `C_Timer`, `C_Map`, `BackdropTemplate`, `goto`, operatora `//`. Do opóźnień używaj `RC:After(sek, fn)`.
+- GUID NPC: `tonumber(guid:sub(9, 12), 16)` (`RC:GetNPCID`).
+- Combat log: `timestamp, event, srcGUID, srcName, srcFlags, dstGUID, dstName, dstFlags, ...` (bez hideCaster/raidFlags).
+- Kafelki mapy: `Interface\WorldMap\<plik>\<plik><piętro>_<1..12>`, obszar 1002×668.
+- Polskie teksty pokazuj fontem `Fonts\ARIALN.TTF` (`RC.fonts.*`). Tooltipy i popupy Blizzarda przepuszczaj przez `RC:Safe()`.
+
+## Git
+
+- Gałąź główna: `master`, remote: `origin` (GitHub `PawelLukasiak/wow_addons`).
+- Przed commitem uruchom walidator i testy.
+- Commity: krótki tytuł po angielsku w trybie rozkazującym, np. `Fix Thorim kill detection`.
