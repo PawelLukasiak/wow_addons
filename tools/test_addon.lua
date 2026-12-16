@@ -447,18 +447,40 @@ RC:UpdateGuide()
 RC:AnnounceBoss("tank")
 check(true, "roles tab and role announce work without role notes")
 
-print("== instance without its own map (continent fallback)")
+print("== instance without its own map: schematic or slim note")
 state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.currentInstance == "ZF", "detected Zul'Farrak by zone")
 RC:ShowMap(true) advance(1)
-check(RC.mapFrame.mapKey == nil, "continent map is not drawn inside an instance")
+check(RC.mapFrame.mapKey == "layout:ZF", "Zul'Farrak shows its schematic (" .. tostring(RC.mapFrame.mapKey) .. ")")
+check(RC.mapFrame.map:GetHeight() > 100, "schematic uses the full map area")
+local shownLabels = 0
+for _, f in ipairs(allFrames) do
+  if f._kind == "FontString" and f._shown and type(f._text) == "string" and f._text:find("Antu'sul", 1, true) then shownLabels = shownLabels + 1 end
+end
+check(shownLabels > 0, "boss names drawn on the schematic")
+check(RC:CurrentMapKey() == "layout:ZF", "pins and sharing use the schematic key")
+RC:AddPin(RC:CurrentMapKey(), 0.5, 0.5, 2, "tu", "Tester")
+check(#RaidCompassDB.pins["layout:ZF"] == 1, "pin on the schematic")
+RC:Select("SFK", nil, "user") advance(0.5)
+check(RC.mapFrame.mapKey == "layout:SFK", "schematic follows the selected instance")
+for _, inst in ipairs(RC.instances) do
+  if RC.layouts[inst.key] then
+    RC:Select(inst.key, nil, "user")
+    RC.mapFrame.map._scripts.OnMouseWheel(RC.mapFrame.map, 1)
+    RC.mapFrame.map._scripts.OnMouseWheel(RC.mapFrame.map, -1)
+  end
+end
+check(true, "every schematic renders, also zoomed")
+state.zone = "Utgarde Keep"; state.mapFile = "Northrend"; state.level = 0
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC.mapFrame.mapKey == nil, "no map and no schematic -> slim note")
 check(RC.mapFrame.map:GetHeight() == 40, "map area collapses to a slim note")
 state.zone = "Utgarde Keep"; state.mapFile = "UtgardeKeep"; state.level = 1
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.mapFrame.mapKey == "UtgardeKeep:1", "instance with a map draws it again")
 check(RC.mapFrame.map:GetHeight() > 100, "map area restored to full size")
-check(RC.version == "1.1.1", "version read from the TOC (" .. tostring(RC.version) .. ")")
+check(RC.version == "1.2.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)

@@ -341,9 +341,21 @@ end)
 ---------------------------------------------------------------------------
 -- Boss positions (learned automatically, can be set manually on the map)
 ---------------------------------------------------------------------------
+-- instance whose schematic to draw when the client has no map: the selected instance,
+-- else the one we are in
+function RC:LayoutInstance()
+  local sel = self:SelectedInstance()
+  if sel and self.layouts[sel.key] then return sel end
+  local cur = self.currentInstance and self.instByKey[self.currentInstance]
+  if cur and self.layouts[cur.key] then return cur end
+end
+
 function RC:CurrentMapKey()
   local mapFile, level = self:GetMapState()
-  if not mapFile then return nil end
+  if not mapFile then
+    local inst = self:LayoutInstance()
+    return inst and ("layout:" .. inst.key) or nil
+  end
   return mapFile .. ":" .. level
 end
 

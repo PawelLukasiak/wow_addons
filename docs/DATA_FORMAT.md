@@ -53,3 +53,31 @@ wtedy wykrywanie idzie po `zones`. Addon sprawdza najpierw nazwę strefy, potem 
 
 Walidacja: `lua tools/validate.lua` (sprawdza składnię i wymagane pola), albo dla wybranych plików:
 `lua tools/validate.lua Data/TBC/Karazhan.lua`.
+
+## Schematy map (instancje bez mapy w kliencie)
+
+Klient 3.3.5a nie ma map lochów i raidów z Classic i TBC. Dla nich addon rysuje własny,
+przybliżony schemat. Schematy są w `RaidCompass/Layouts/*.lua` (ładowane po plikach `Data`):
+
+```lua
+local RC = RaidCompass
+RC:RegisterLayout("ZF", {          -- klucz instancji z Data
+  -- współrzędne 0..1 w prostokącie 3:2 (x w prawo, y w dół), trzymaj się zakresu 0.05-0.95
+  nodes = {
+    entrance = { x = 0.10, y = 0.85, kind = "entrance" },   -- wymagane: co najmniej jedno wejście
+    j1       = { x = 0.30, y = 0.70 },                       -- punkt drogi (niewidoczny)
+    antusul  = { x = 0.20, y = 0.30, boss = "antusul" },     -- każdy boss instancji dokładnie raz
+    up       = { x = 0.60, y = 0.40, kind = "stairs", en = "Stairs up", pl = "Schody w górę" },
+  },
+  paths = {                        -- łamane z id węzłów, rysowane jako kropkowane korytarze
+    { "entrance", "j1", "antusul" },
+    { "j1", "up" },
+  },
+  labels = {                       -- opcjonalne nazwy obszarów
+    { x = 0.5, y = 0.1, en = "Basilisk hill", pl = "Wzgórze bazyliszków" },
+  },
+})
+```
+
+`kind`: `entrance`, `portal`, `stairs`. Etykiety węzłów (`en`/`pl`) są opcjonalne, ale muszą być obie.
+Walidacja: `lua tools/validate.lua Layouts/Plik.lua`.

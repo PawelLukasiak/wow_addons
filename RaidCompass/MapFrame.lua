@@ -172,6 +172,13 @@ arrow:Hide()
 
 -- object pools
 local dots, bossMarks, pinMarks = {}, {}, {}
+local pathDots, layoutTexts, nodeMarks = {}, {}, {}
+
+local schematicNote = map:CreateFontString(nil, "OVERLAY")
+schematicNote:SetFontObject(RC.fonts.tiny)
+schematicNote:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", -3, 3)
+schematicNote:SetTextColor(0.6, 0.55, 0.45)
+schematicNote:Hide()
 
 local function getDot(i)
   local d = dots[i]
@@ -198,6 +205,9 @@ local function getBossMark(i)
     m.icon:SetHeight(15)
     m.text = overlay:CreateFontString(nil, "OVERLAY")
     m.text:SetFontObject(RC.fonts.tiny)
+    m.label = overlay:CreateFontString(nil, "OVERLAY")
+    m.label:SetFontObject(RC.fonts.tiny)
+    m.label:SetJustifyH("LEFT")
     bossMarks[i] = m
   end
   return m
@@ -243,6 +253,7 @@ grip:SetScript("OnMouseUp", function() M.sizing = nil end)
 -- layout
 ---------------------------------------------------------------------------
 local view = { vx = 0, vy = 0, vw = MAP_W, vh = MAP_H, scale = 1 }
+local drawLayout -- defined with the map textures below
 
 function RC:LayoutMap()
   local db = RaidCompassDB.map
@@ -272,10 +283,22 @@ end
 local function setTiles(mapFile, level)
   if not mapFile then
     for i = 1, 12 do tiles[i]:Hide() end
-    noMap:SetText(L.NO_MAP)
-    noMap:Show()
+    if M.layout then
+      mapBg:SetTexture(0.16, 0.12, 0.08, 0.92) -- parchment-like backdrop for the schematic
+      noMap:Hide()
+      schematicNote:SetText(L.SCHEMATIC)
+      schematicNote:Show()
+    else
+      mapBg:SetTexture(0, 0, 0, 0.6)
+      noMap:SetText(L.NO_MAP)
+      noMap:Show()
+      schematicNote:Hide()
+    end
+    view.dirty = true
     return
   end
+  mapBg:SetTexture(0, 0, 0, 0.6)
+  schematicNote:Hide()
   noMap:Hide()
   local texLevel = level or 0
   if texLevel > 0 and DungeonUsesTerrainMap and DungeonUsesTerrainMap() then texLevel = texLevel - 1 end
@@ -289,13 +312,128 @@ function RC:RefreshMapTextures(force)
   if not M:IsShown() then return end
   self:RefreshCurrentMap()
   local mapFile, level = self:GetMapState()
-  local key = mapFile and (mapFile .. ":" .. level) or nil
+  local key, layInst
+  if mapFile then
+    key = mapFile .. ":" .. level
+  else
+    layInst = self:LayoutInstance()
+    key = layInst and ("layout:" .. layInst.key) or nil
+  end
   if force or key ~= M.mapKey then
     M.mapKey = key
+    M.layout = layInst and self.layouts[layInst.key] or nil
+    M.layoutInst = layInst
     setTiles(mapFile, level)
     self:UpdateMapTitle()
     self:LayoutMap()
   end
+end
+
+-- schematic map: dotted corridors, entrance / stairs / portal markers and area labels
+local NODE_COLOR = { entrance = { 0.2, 0.9, 0.3 }, stairs = { 0.4, 0.7, 1 }, portal = { 0.8, 0.4, 1 } }
+
+local function rawPixel(x, y)
+  return (x * MAP_W - view.vx) * view.scale, (y * MAP_H - view.vy) * view.scale
+end
+
+local function inside(px, py)
+  return px >= 0 and py >= 0 and px <= map:GetWidth() and py <= map:GetHeight()
+end
+
+local function layoutText(i)
+  local t = layoutTexts[i]
+  if not t then
+    t = overlay:CreateFontString(nil, "ARTWORK")
+    t:SetFontObject(RC.fonts.tiny)
+    layoutTexts[i] = t
+  end
+  return t
+end
+
+drawLayout = function()
+  local lay = M.layout
+  local nd, nt, nm = 0, 0, 0
+  if lay then
+    local step = 6
+    for _, path in ipairs(lay.paths or {}) do
+      for i = 1, #path - 1 do
+        local a, b = lay.nodes[path[i]], lay.nodes[path[i + 1]]
+        if a and b then
+          local ax, ay = rawPixel(a.x, a.y)
+          local bx, by = rawPixel(b.x, b.y)
+          local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
+          local n = math.max(1, math.floor(len / step))
+          for k = 0, n do
+            local px, py = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+            if inside(px, py) then
+              nd = nd + 1
+              local d = pathDots[nd]
+              if not d then
+                d = map:CreateTexture(nil, "ARTWORK")
+                d:SetTexture(MEDIA .. "dot")
+                d:SetWidth(4)
+                d:SetHeight(4)
+                d:SetVertexColor(0.85, 0.72, 0.45, 0.9)
+                pathDots[nd] = d
+              end
+              d:ClearAllPoints()
+              d:SetPoint("CENTER", map, "TOPLEFT", px, -py)
+              d:Show()
+            end
+          end
+        end
+      end
+    end
+    local lang = RC:Lang()
+    for _, node in pairs(lay.nodes) do
+      local color = node.kind and NODE_COLOR[node.kind]
+      local label = node[lang] or node.en or (node.kind == "entrance" and L.ENTRANCE) or nil
+      if color or label then
+        local px, py = rawPixel(node.x, node.y)
+        if inside(px, py) then
+          if color then
+            nm = nm + 1
+            local m = nodeMarks[nm]
+            if not m then
+              m = overlay:CreateTexture(nil, "ARTWORK")
+              m:SetTexture(MEDIA .. "ring")
+              m:SetWidth(13)
+              m:SetHeight(13)
+              nodeMarks[nm] = m
+            end
+            m:SetVertexColor(color[1], color[2], color[3])
+            m:ClearAllPoints()
+            m:SetPoint("CENTER", map, "TOPLEFT", px, -py)
+            m:Show()
+          end
+          if label then
+            nt = nt + 1
+            local t = layoutText(nt)
+            t:SetText(RC:Fix(label))
+            if color then t:SetTextColor(color[1], color[2], color[3]) else t:SetTextColor(0.85, 0.8, 0.65) end
+            t:ClearAllPoints()
+            t:SetPoint("TOP", map, "TOPLEFT", px, -py - 7)
+            t:Show()
+          end
+        end
+      end
+    end
+    for _, l in ipairs(lay.labels or {}) do
+      local px, py = rawPixel(l.x, l.y)
+      if inside(px, py) then
+        nt = nt + 1
+        local t = layoutText(nt)
+        t:SetText(RC:Fix(l[lang] or l.en))
+        t:SetTextColor(0.75, 0.62, 0.4)
+        t:ClearAllPoints()
+        t:SetPoint("CENTER", map, "TOPLEFT", px, -py)
+        t:Show()
+      end
+    end
+  end
+  for i = nd + 1, #pathDots do pathDots[i]:Hide() end
+  for i = nt + 1, #layoutTexts do layoutTexts[i]:Hide() end
+  for i = nm + 1, #nodeMarks do nodeMarks[i]:Hide() end
 end
 
 local function layoutTiles()
@@ -321,6 +459,7 @@ local function layoutTiles()
       t:Hide()
     end
   end
+  drawLayout()
 end
 
 -- compute the visible part of the map (zoom follows the player)
@@ -399,6 +538,14 @@ local function updateObjects()
   local b = 0
   local sel = RC:SelectedBoss()
   local list = M.mapKey and db.bossPos[M.mapKey]
+  if M.layout then -- schematic: boss spots come from the layout, manual moves override them
+    local merged = {}
+    for _, n in pairs(M.layout.nodes) do
+      if n.boss then merged[M.layoutInst.key .. ":" .. n.boss] = { x = n.x, y = n.y, manual = true } end
+    end
+    for id, pos in pairs(list or {}) do merged[id] = pos end
+    list = merged
+  end
   if list then
     for id, pos in pairs(list) do
       local inst, bossKey = id:match("^([^:]+):(.+)$")
@@ -428,6 +575,23 @@ local function updateObjects()
           end
           place(m.icon, px, py)
           local bt = RC:T(boss)
+          if M.layout then
+            local name = bt.name
+            if #name > 20 then name = name:sub(1, 18) .. ".." end
+            m.label:SetText(RC:Fix(name))
+            if boss == sel then m.label:SetTextColor(1, 0.82, 0)
+            elseif killed then m.label:SetTextColor(0.5, 0.5, 0.5)
+            else m.label:SetTextColor(1, 1, 1) end
+            m.label:ClearAllPoints()
+            if px > map:GetWidth() * 0.7 then -- near the right edge: put the name on the left
+              m.label:SetPoint("RIGHT", map, "TOPLEFT", px - 10, -py)
+            else
+              m.label:SetPoint("LEFT", map, "TOPLEFT", px + 10, -py)
+            end
+            m.label:Show()
+          else
+            m.label:Hide()
+          end
           hover[#hover + 1] = { px = px, py = py, title = boss.index .. ". " .. bt.name,
             body = (killed and L.KILLED or L.ALIVE) .. (pos.manual and "" or ("\n" .. L.POS_LEARNED)),
             kind = "boss", boss = boss }
@@ -436,7 +600,7 @@ local function updateObjects()
     end
   end
   for i = b + 1, #bossMarks do
-    bossMarks[i].icon:Hide() bossMarks[i].ring:Hide() bossMarks[i].text:Hide()
+    bossMarks[i].icon:Hide() bossMarks[i].ring:Hide() bossMarks[i].text:Hide() bossMarks[i].label:Hide()
   end
 
   -- pins
@@ -772,7 +936,10 @@ RC:On("LOGIN", function()
   if RaidCompassDB.map.shown then M:Show() end
 end)
 
-RC:On("SELECTION_CHANGED", function() RC:UpdateMapTips() end)
+RC:On("SELECTION_CHANGED", function()
+  RC:UpdateMapTips()
+  RC:RefreshMapTextures() -- the schematic follows the selected instance
+end)
 RC:On("LANG_CHANGED", function() RC:UpdateMapTips() end)
 RC:On("KILLS_CHANGED", function() RC:UpdateMapTitle() end)
 RC:On("MAPDATA_CHANGED", function() RC:UpdateMapPositions() end)

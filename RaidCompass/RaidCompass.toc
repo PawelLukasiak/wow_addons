@@ -3,7 +3,7 @@
 ## Notes: Raid and dungeon leader helper for every 3.3.5a instance: mini map, boss tactics, tools and trivia (EN/PL).
 ## Notes-plPL: Pomocnik lidera raidów i lochów (wszystkie instancje 3.3.5a): mini mapa, taktyki, narzędzia i ciekawostki (PL/EN).
 ## Author: Pawel
-## Version: 1.1.1
+## Version: 1.2.0
 ## SavedVariables: RaidCompassDB
 ## SavedVariablesPerCharacter: RaidCompassCharDB
 
@@ -89,6 +89,10 @@ Data\WotLK\TrialOfTheChampion.lua
 Data\WotLK\ForgeOfSouls.lua
 Data\WotLK\PitOfSaron.lua
 Data\WotLK\HallsOfReflection.lua
+Layouts\ClassicDungeons1.lua
+Layouts\ClassicDungeons2.lua
+Layouts\Raids.lua
+Layouts\TBCDungeons.lua
 Tracker.lua
 Tools.lua
 Sync.lua

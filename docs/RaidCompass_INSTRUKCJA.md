@@ -47,8 +47,15 @@ i otwiera mini mapę (można to wyłączyć w opcjach).
 | Raidy WotLK (80) | Naxxramas, Obsidian Sanctum, Eye of Eternity, Vault of Archavon, Onyxia's Lair, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby Sanctum |
 
 W lochach addon też sam wybiera instancję i bossa, ale mapy domyślnie nie otwiera (opcja
-„Otwieraj mini mapę w lochach 5-osobowych”). Lochy Classic i TBC w kliencie 3.3.5a nie mają map,
-więc dla nich działa przewodnik, a mapa pokaże „Brak mapy”.
+„Otwieraj mini mapę w lochach 5-osobowych”).
+
+**Schematy map Classic i TBC.** Klient 3.3.5a nie ma map lochów i raidów z Classic i TBC i nie podaje
+w nich pozycji gracza. Dla tych 55 instancji addon rysuje własny, przybliżony schemat: kropkowane
+korytarze, wejście (zielone kółko), schody i portale (niebieskie i fioletowe), nazwy obszarów oraz
+bossów z numerami i nazwami (zabici na szaro, wybrany ze złotą czaszką). Na schemacie nie ma strzałki
+gracza, ale działają pinezki, zoom, kliknięcie bossa i udostępnianie mapy grupie. Schemat pokazuje
+wybraną instancję, więc w środku lochu możesz podejrzeć też inne skrzydło. Pozycję bossa poprawisz
+prawym klikiem („ustaw pozycję bossa tutaj”).
 
 ---
 
@@ -201,7 +208,8 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 | Problem | Rozwiązanie |
 |---|---|
 | Zamiast polskich liter są puste miejsca | Opcje → „Usuń polskie znaki” |
-| Mapa pokazuje „Brak mapy” | ta strefa nie ma mapy w kliencie (lochy i raidy Classic/TBC w 3.3.5a) |
+| Mapa pokazuje „Brak mapy” | ta strefa nie ma ani mapy w kliencie, ani schematu w addonie |
+| Schemat nie zgadza się z instancją | schematy są przybliżone. Przesuń bossa prawym klikiem i daj znać, co poprawić |
 | Addon wybrał złe skrzydło (SM, Dire Maul, BRS) | wybierz skrzydło w menu albo zaznacz bossa z tego skrzydła |
 | Mapa skacze albo pokazuje złe piętro | inny addon (np. Carbonite) zmienia mapę świata. Zamknij i otwórz dużą mapę (M) |
 | Zły boss oznaczony jako zabity | prawy klik na bossie w przewodniku albo `/rc reset` |

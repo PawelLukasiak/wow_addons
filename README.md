@@ -18,6 +18,7 @@ Pomocnik lidera raidów i lochów, PL/EN. Obejmuje **wszystkie instancje WoW 3.3
 
 **Mini mapa** (`/rc map`, prawy klik na przycisku przy minimapie)
 - mapa instancji z piętrami, strzałka gracza, kropki raidu w kolorach klas
+- własne schematy 55 instancji Classic i TBC, które w kliencie 3.3.5a nie mają map
 - znaczniki bossów: pozycja zapisuje się sama przy walce/zabiciu, można ją też ustawić ręcznie (prawy klik)
 - pinezki z notatką (Shift+klik, Ctrl+klik usuwa), ikony raidowe, udostępnianie mapy raidowi
 - zoom kółkiem myszy (podąża za graczem), zmiana rozmiaru uchwytem w rogu

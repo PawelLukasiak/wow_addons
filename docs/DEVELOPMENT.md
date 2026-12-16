@@ -12,6 +12,7 @@ wow_addons/
 │   ├── Data/Classic/*.lua  # lochy i raidy Classic
 │   ├── Data/TBC/*.lua      # lochy i raidy Burning Crusade
 │   ├── Data/WotLK/*.lua    # lochy WotLK
+│   ├── Layouts/*.lua       # schematy map dla instancji Classic/TBC (bez mapy w kliencie)
 │   ├── Tracker.lua         # wykrywanie raidu/bossa, walki, kille, wipe'y, zgony, pozycje, pinezki
 │   ├── Tools.lua           # ogłoszenia, pull, ready check, buffy, zgony, ikony
 │   ├── Sync.lua            # komunikacja addon↔addon (prefiks "RaidCompass")
@@ -38,6 +39,9 @@ lua tools/test_addon.lua    # ALL TESTS PASSED
 
 W grze: `/reload` po zmianie istniejących plików, restart gry po dodaniu nowego pliku do `.toc`.
 Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.
+
+**Podgląd schematów** (PNG do sprawdzenia wzrokowego):
+`lua tools/dump_layouts.lua | python3 tools/preview_layouts.py /tmp/podglad`
 
 **Wersja:** przy każdej zmianie podbij `## Version` w `.toc` (np. 1.1.0 → 1.1.1, nowe funkcje → 1.2.0).
 Addon czyta ją z `.toc`, pokazuje w tytule przewodnika, w opcjach i w komunikacie po zalogowaniu,

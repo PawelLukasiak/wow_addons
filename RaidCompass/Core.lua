@@ -121,6 +121,12 @@ RC.fonts = {
 ---------------------------------------------------------------------------
 -- Instance registry
 ---------------------------------------------------------------------------
+-- schematic maps for instances that have no map in the 3.3.5a client (see Layouts/*.lua)
+RC.layouts = RC.layouts or {}
+function RC:RegisterLayout(key, def)
+  self.layouts[key] = def
+end
+
 function RC:RegisterInstance(def)
   table.insert(self.instances, def)
 end
