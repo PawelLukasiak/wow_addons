@@ -7,7 +7,10 @@ Każdy raid to jeden plik `RaidCompass/Data/<Nazwa>.lua`, ładowany w `RaidCompa
 local RC = RaidCompass
 RC:RegisterInstance({
   key   = "ONY",                 -- unikalny klucz instancji (WIELKIE LITERY)
-  order = 5,                     -- kolejność na liście
+  order = 5,                     -- kolejność na liście (w obrębie kategorii)
+  cat   = "wotlk_r",             -- kategoria: classic_d, classic_r, tbc_d, tbc_r, wotlk_d, wotlk_r
+                                 -- (_d = loch 5-osobowy, _r = raid)
+  level = "80",                  -- zakres poziomów jako tekst, np. "15-21" (pokazywany w menu)
   maps  = { "OnyxiasLair" },     -- nazwy plików mapy z GetMapInfo() (porównanie bez wielkości liter)
   zones = { "Onyxia's Lair" },   -- nazwy stref z GetRealZoneText() (enUS), opcjonalnie inne języki
   en = {
@@ -41,4 +44,12 @@ RC:RegisterInstance({
 })
 ```
 
-Walidacja: `lua tools/validate.lua` (sprawdza składnię i wymagane pola).
+**Lochy 5-osobowe (`cat` kończy się na `_d`):** `keys` mogą mieć 2-6 punktów, a pola
+`tank`, `heal`, `dps` są opcjonalne (`lead` i `name` są wymagane). Rady piszemy z myślą o
+osobie prowadzącej grupę w czasie levelowania.
+
+**Mapy:** klasyczne i TBC lochy w 3.3.5a zwykle nie mają mapy świata (`GetMapInfo` nic nie daje),
+wtedy wykrywanie idzie po `zones`. Addon sprawdza najpierw nazwę strefy, potem plik mapy.
+
+Walidacja: `lua tools/validate.lua` (sprawdza składnię i wymagane pola), albo dla wybranych plików:
+`lua tools/validate.lua Data/TBC/Karazhan.lua`.

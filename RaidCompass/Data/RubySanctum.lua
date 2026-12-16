@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "RS",
-  order = 9,
+  order = 609,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "TheRubySanctum" },
   zones = { "The Ruby Sanctum" },
   en = {

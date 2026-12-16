@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "ICC",
-  order = 8,
+  order = 608,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "IcecrownCitadel" },
   zones = { "Icecrown Citadel" },
   en = {

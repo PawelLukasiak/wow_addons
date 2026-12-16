@@ -41,7 +41,8 @@ function RC:AnnounceBoss(kind)
 
   if kind == "tank" or kind == "heal" or kind == "dps" then
     local label = (kind == "tank" and L.TANK) or (kind == "heal" and L.HEAL) or L.DPS
-    local text = (bt[kind] or ""):gsub("\n", " ")
+    if not bt[kind] or bt[kind] == "" then return end
+    local text = bt[kind]:gsub("\n", " ")
     self:Send(prefix() .. bt.name .. " - " .. label .. ": " .. text)
     return
   end

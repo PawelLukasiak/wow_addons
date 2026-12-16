@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "VOA",
-  order = 4,
+  order = 604,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "VaultofArchavon" },
   zones = { "Vault of Archavon" },
   en = {

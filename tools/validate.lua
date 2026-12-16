@@ -1,5 +1,6 @@
 -- Validates RaidCompass data files outside the game.
--- Usage: lua tools/validate.lua   (run from repo root)
+-- Usage: lua tools/validate.lua                       (all Data files from the TOC)
+--        lua tools/validate.lua Data/TBC/Karazhan.lua  (only the given files, paths relative to RaidCompass/)
 local root = "RaidCompass/"
 local errors, warnings = 0, 0
 local function err(msg) errors = errors + 1; print("ERROR: " .. msg) end
@@ -14,6 +15,12 @@ local files = {}
 for line in toc:gmatch("[^\r\n]+") do
   if line:match("^Data[\\/].+%.lua$") then table.insert(files, (line:gsub("\\", "/"))) end
 end
+if arg and #arg > 0 then
+  files = {}
+  for i = 1, #arg do files[i] = (arg[i]:gsub("^RaidCompass/", "")) end
+end
+
+local CATS = { classic_d = true, classic_r = true, tbc_d = true, tbc_r = true, wotlk_d = true, wotlk_r = true }
 
 for _, f in ipairs(files) do
   local chunk, e = loadfile(root .. f)
@@ -40,12 +47,17 @@ local function checkList(v, what, minN, maxN, itemMax, strict)
   end
 end
 
-local instKeys, total = {}, 0
+local instKeys, total, npcSeen = {}, 0, {}
 for _, inst in ipairs(RaidCompass.instances) do
   local ik = inst.key or "?"
   if instKeys[ik] then err("duplicate instance key " .. ik) end
   instKeys[ik] = true
   if type(inst.maps) ~= "table" then err(ik .. ".maps missing") end
+  if type(inst.zones) ~= "table" or #inst.zones == 0 then err(ik .. ".zones missing") end
+  if not CATS[inst.cat or ""] then err(ik .. ".cat missing or invalid (" .. tostring(inst.cat) .. ")") end
+  if inst.level ~= nil and type(inst.level) ~= "string" then err(ik .. ".level must be a string") end
+  if type(inst.order) ~= "number" then err(ik .. ".order missing") end
+  local dungeon = type(inst.cat) == "string" and inst.cat:sub(-2) == "_d"
   for _, lang in ipairs({ "en", "pl" }) do
     local t = inst[lang]
     if type(t) ~= "table" then err(ik .. "." .. lang .. " missing") else
@@ -63,17 +75,23 @@ for _, inst in ipairs(RaidCompass.instances) do
     if bossKeys[b.key or bi] then err("duplicate boss key " .. bk) end
     bossKeys[b.key or bi] = true
     if type(b.npc) ~= "table" then err(bk .. ".npc missing") else
-      for _, id in ipairs(b.npc) do if type(id) ~= "number" then err(bk .. ".npc non-number") end end
+      for _, id in ipairs(b.npc) do
+        if type(id) ~= "number" then err(bk .. ".npc non-number")
+        else
+          if npcSeen[id] and npcSeen[id] ~= bk then warn(bk .. " npc " .. id .. " also used by " .. npcSeen[id]) end
+          npcSeen[id] = bk
+        end
+      end
     end
     for _, lang in ipairs({ "en", "pl" }) do
       local t = b[lang]
       if type(t) ~= "table" then err(bk .. "." .. lang .. " missing") else
         local p = bk .. "." .. lang
         checkStr(t.name, p .. ".name")
-        checkList(t.keys, p .. ".keys", 3, 6, 200, true)
-        checkStr(t.tank, p .. ".tank")
-        checkStr(t.heal, p .. ".heal")
-        checkStr(t.dps, p .. ".dps")
+        checkList(t.keys, p .. ".keys", dungeon and 2 or 3, 6, 200, true)
+        for _, f in ipairs({ "tank", "heal", "dps" }) do
+          if not dungeon or t[f] ~= nil then checkStr(t[f], p .. "." .. f) end
+        end
         checkStr(t.lead, p .. ".lead")
         if t.hard ~= nil then checkStr(t.hard, p .. ".hard") end
         if t.trivia ~= nil then checkList(t.trivia, p .. ".trivia", 1, 5, 400) end

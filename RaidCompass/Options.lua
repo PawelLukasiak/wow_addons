@@ -90,10 +90,11 @@ end
 local col1, col2 = 16, 320
 checkbox("OPT_AUTOSELECT", "autoSelect", col1, -70)
 checkbox("OPT_AUTOOPEN", "autoOpenMap", col1, -98)
-checkbox("OPT_SYNC_ACCEPT", "syncAccept", col1, -126)
-checkbox("OPT_SYNC_SEND", "syncSend", col1, -154)
-checkbox("OPT_HEADER", "announceHeader", col1, -182)
-checkbox("OPT_STRIP", "stripPL", col1, -210, function() RC:Fire("LANG_CHANGED") end)
+checkbox("OPT_AUTOOPEN_DUNGEON", "autoOpenMapDungeon", col1, -126)
+checkbox("OPT_SYNC_ACCEPT", "syncAccept", col1, -154)
+checkbox("OPT_SYNC_SEND", "syncSend", col1, -182)
+checkbox("OPT_HEADER", "announceHeader", col1, -210)
+checkbox("OPT_STRIP", "stripPL", col2, -182, function() RC:Fire("LANG_CHANGED") end)
 
 checkbox("OPT_MAP_LOCK", "map.locked", col2, -70)
 checkbox("OPT_MAP_RAID", "map.showRaid", col2, -98)

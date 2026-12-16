@@ -123,6 +123,32 @@ SlashCmdList = {}
 StaticPopupDialogs = {}
 StaticPopup_Show = function() return nil end
 EasyMenu = function(menu) for _, e in ipairs(menu) do assert(e.text, "menu entry without text") end end
+-- dropdown: initialize builds level 1, then every submenu (value) at level 2, and clicks each leaf
+MENU_BUTTONS = {}
+UIDropDownMenu_AddButton = function(info, level)
+  assert(info.text, "dropdown button without text")
+  table.insert(MENU_BUTTONS, { info = info, level = level })
+end
+UIDropDownMenu_Initialize = function(frame, init) frame.initialize = init end
+ToggleDropDownMenu = function(level, value, frame)
+  MENU_BUTTONS = {}
+  frame.initialize(frame, 1)
+  local top = MENU_BUTTONS
+  MENU_LEAVES = 0
+  for _, b in ipairs(top) do
+    if b.info.hasArrow then
+      MENU_BUTTONS = {}
+      UIDROPDOWNMENU_MENU_VALUE = b.info.value
+      frame.initialize(frame, 2)
+      for _, c in ipairs(MENU_BUTTONS) do
+        MENU_LEAVES = MENU_LEAVES + 1
+        if c.info.func then c.info.func() end
+      end
+    end
+  end
+  MENU_TOP = #top
+end
+CloseDropDownMenus = function() end
 InterfaceOptions_AddCategory = function() end
 InterfaceOptionsFrame_OpenToCategory = function(p) p:Show() end
 RAID_CLASS_COLORS = setmetatable({}, { __index = function() return { r = 1, g = 0.5, b = 0 } end })
@@ -173,7 +199,7 @@ GetCurrentMapDungeonLevel = function() return state.level end
 DungeonUsesTerrainMap = function() return false end
 SetMapToCurrentZone = function() end
 IsInInstance = function() return state.inInstance, state.instType end
-GetRealZoneText = function() return "Icecrown Citadel" end
+GetRealZoneText = function() return state.zone or "Icecrown Citadel" end
 GetCursorPosition = function() return 150, 450 end
 MouseIsOver = function() return true end
 IsMouseButtonDown = function() return false end
@@ -216,7 +242,7 @@ end
 print("== load")
 fire("ADDON_LOADED", "RaidCompass")
 fire("PLAYER_LOGIN")
-check(#RC.instances == 9, "9 instances registered")
+check(#RC.instances == 80, "80 instances registered (" .. #RC.instances .. ")")
 check(RC.npcIndex[36597] and RC.npcIndex[36597].key == "lichking", "Lich King indexed by NPC id")
 check(RC:GetNPCID("0xF130003E9C0012AB") == 16028, "GUID parser -> Patchwerk 16028")
 check(RC:GetNPCID("0x0000000000123456") == nil, "GUID parser ignores players")
@@ -366,6 +392,56 @@ for _, cmd in ipairs({ "", "", "map", "map", "lang en", "lang pl", "next", "prev
 end
 advance(10)
 check(true, "all slash commands ran")
+
+print("== instance menu and long boss lists")
+RC:ToggleGuide() RC:ToggleGuide()
+if not RaidCompassGuide:IsShown() then RC:ToggleGuide() end
+local instButton
+for _, b in ipairs(allFrames) do
+  if b._kind == "Button" and b._parent == RaidCompassGuide and b._text and b._text:find("ChatFrameExpandArrow", 1, true) then instButton = b end
+end
+check(instButton ~= nil, "instance selector found")
+instButton:Click()
+check(MENU_TOP == 6, "menu has 6 categories (" .. tostring(MENU_TOP) .. ")")
+check(MENU_LEAVES == #RC.instances, "every instance reachable from the menu (" .. tostring(MENU_LEAVES) .. ")")
+local biggest
+for _, inst in ipairs(RC.instances) do
+  if not biggest or #inst.bosses > #biggest.bosses then biggest = inst end
+end
+RC:Select(biggest.key, biggest.bosses[#biggest.bosses].key, "user")
+check(true, "selected last boss of the longest list: " .. biggest.key .. " (" .. #biggest.bosses .. ")")
+
+print("== 5-man dungeons")
+state.raid = {}
+state.instType = "party"
+state.mapFile = nil
+state.zone = "Scarlet Monastery"
+RC:Select("SMCATH", nil, "user")
+fire("PLAYER_ENTERING_WORLD")
+advance(1.5)
+check(RC.currentInstance == "SMCATH", "shared zone keeps the chosen SM wing")
+state.zone = "Utgarde Keep"
+fire("ZONE_CHANGED_NEW_AREA")
+advance(1.5)
+check(RC.currentInstance == "UK" and RC.sel.inst == "UK", "detected Utgarde Keep by zone")
+local uk = RC.instByKey.UK
+RC:SetKilled(uk.bosses[1], true)
+RaidCompassCharDB.killed.UK[uk.bosses[1].key] = time() - 7200
+state.zone = "Dalaran"; state.inInstance = false
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+state.zone = "Utgarde Keep"; state.inInstance = true
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(not RC:IsKilled(uk.bosses[1]), "stale dungeon kill marks cleared on a new run")
+RC:SetKilled(uk.bosses[1], true)
+state.zone = "Dalaran"; state.inInstance = false
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+state.zone = "Utgarde Keep"; state.inInstance = true
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC:IsKilled(uk.bosses[1]), "fresh dungeon kill marks kept after re-entering")
+RaidCompassDB.guide.tab = "roles"
+RC:UpdateGuide()
+RC:AnnounceBoss("tank")
+check(true, "roles tab and role announce work without role notes")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)

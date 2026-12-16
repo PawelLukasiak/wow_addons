@@ -8,7 +8,10 @@ wow_addons/
 │   ├── RaidCompass.toc     # metadane + kolejność ładowania plików
 │   ├── Locales.lua         # teksty interfejsu PL/EN
 │   ├── Core.lua            # namespace, SavedVariables, eventy, timer, czat, wybór bossa, /rc
-│   ├── Data/*.lua          # taktyki i ciekawostki – jeden plik na raid
+│   ├── Data/*.lua          # raidy WotLK – jeden plik na instancję
+│   ├── Data/Classic/*.lua  # lochy i raidy Classic
+│   ├── Data/TBC/*.lua      # lochy i raidy Burning Crusade
+│   ├── Data/WotLK/*.lua    # lochy WotLK
 │   ├── Tracker.lua         # wykrywanie raidu/bossa, walki, kille, wipe'y, zgony, pozycje, pinezki
 │   ├── Tools.lua           # ogłoszenia, pull, ready check, buffy, zgony, ikony
 │   ├── Sync.lua            # komunikacja addon↔addon (prefiks "RaidCompass")
@@ -38,10 +41,11 @@ Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.
 
 ## Typowe zmiany
 
-**Poprawka taktyki** – edytuj `RaidCompass/Data/<Raid>.lua` (format: `docs/DATA_FORMAT.md`).
+**Poprawka taktyki** – edytuj plik instancji w `RaidCompass/Data/` (format: `docs/DATA_FORMAT.md`).
 Linie `keys` mają max 200 znaków, bez `|` i bez nowych linii (idą na czat).
 
-**Nowy raid** – nowy plik w `Data/`, dopisz go w `RaidCompass.toc` po `Core.lua`, a przed `Tracker.lua`.
+**Nowa instancja** – nowy plik w odpowiednim podfolderze `Data/` (z polami `cat`, `level`, `order`),
+dopisz go w `RaidCompass.toc` po `Core.lua`, a przed `Tracker.lua`.
 
 **Nowy tekst interfejsu** – klucz w obu tabelach w `Locales.lua`, a w kodzie użyj `L.KLUCZ`.
 

@@ -16,6 +16,7 @@ local DEFAULTS = {
   stripPL = false,          -- remove Polish diacritics (if your font lacks them)
   autoSelect = true,        -- auto-select instance/boss from zone, target and combat
   autoOpenMap = true,       -- open the mini map when entering a supported raid
+  autoOpenMapDungeon = false, -- same for 5-man dungeons
   syncAccept = true,        -- accept selection/pins from raid leader/assists
   syncSend = true,          -- as leader, broadcast my selection to the raid
   pullTime = 10,
@@ -468,6 +469,8 @@ RC:RegisterEvent("ADDON_LOADED", function(_, name)
   for ik, list in pairs(RaidCompassCharDB.killed) do
     for bk, t in pairs(list) do
       if type(t) ~= "number" or now - t > 7 * 24 * 3600 then list[bk] = nil end
+    end
+    if not next(list) then RaidCompassCharDB.killed[ik] = nil
     end
   end
   RC:BuildIndex()

@@ -42,12 +42,42 @@ end
 
 function RC:FindInstanceByZone(zone)
   if not zone or zone == "" then return nil end
+  -- several instances can share one zone name (Scarlet Monastery wings, Dire Maul,
+  -- Blackrock Spire): keep the user's current choice if it is one of them
+  local first
   for _, inst in ipairs(self.instances) do
+    local match = inst.en.name == zone or (inst.pl and inst.pl.name == zone)
     for _, z in ipairs(inst.zones or {}) do
-      if z == zone then return inst end
+      if z == zone then match = true end
     end
-    if inst.en.name == zone or (inst.pl and inst.pl.name == zone) then return inst end
+    if match then
+      if inst.key == self.sel.inst then return inst end
+      first = first or inst
+    end
   end
+  return first
+end
+
+function RC:IsDungeon(inst)
+  return inst and type(inst.cat) == "string" and inst.cat:sub(-2) == "_d" or false
+end
+
+-- 5-man dungeons have no weekly lockout: start a fresh run when the old marks are stale
+local DUNGEON_MARK_TTL = 3600
+function RC:RefreshDungeonKills(inst)
+  if not self:IsDungeon(inst) then return end
+  local list = RaidCompassCharDB.killed[inst.key]
+  if not list then return end
+  local newest, all = 0, true
+  for _, b in ipairs(inst.bosses) do
+    local t = list[b.key]
+    if type(t) == "number" then
+      if t > newest then newest = t end
+    else
+      all = false
+    end
+  end
+  if all or time() - newest > DUNGEON_MARK_TTL then self:ResetKills(inst.key) end
 end
 
 function RC:DetectInstance()
@@ -55,17 +85,20 @@ function RC:DetectInstance()
   local found
   if inInstance then
     self:RefreshCurrentMap()
-    found = self:FindInstanceByMap((self:GetMapState())) or self:FindInstanceByZone(GetRealZoneText())
+    found = self:FindInstanceByZone(GetRealZoneText()) or self:FindInstanceByMap((self:GetMapState()))
   end
   local key = found and found.key or nil
   if key ~= self.currentInstance then
     self.currentInstance = key
     self:Fire("INSTANCE_CHANGED", key)
+    if found then self:RefreshDungeonKills(found) end
     if found and RaidCompassDB.autoSelect then
       local boss = self:FirstAliveBoss(found)
       self:Select(found.key, boss and boss.key, "auto")
     end
-    if found and RaidCompassDB.autoOpenMap and instanceType == "raid" then
+    if found and instanceType == "raid" and RaidCompassDB.autoOpenMap then
+      self:ShowMap(true)
+    elseif found and instanceType == "party" and RaidCompassDB.autoOpenMapDungeon then
       self:ShowMap(true)
     end
   end

@@ -1,7 +1,8 @@
 # RaidCompass – instrukcja
 
-Pomocnik lidera raidu do WoW 3.3.5a. Zawiera mini mapę instancji, taktyki bossów po polsku
-i angielsku, narzędzia raidowe i ciekawostki o instancjach.
+Pomocnik lidera raidów i lochów do WoW 3.3.5a. Zawiera mini mapę instancji, taktyki bossów po polsku
+i angielsku, narzędzia raidowe i ciekawostki o instancjach. Obejmuje wszystkie instancje z gry,
+od Ragefire Chasm do Icecrown Citadel, więc przydaje się przez całe levelowanie.
 
 ---
 
@@ -34,8 +35,20 @@ Nowe pliki (np. dodany raid w `.toc`) wymagają pełnego restartu gry.
 Po wejściu do obsługiwanego raidu addon sam wybiera instancję i pierwszego niezabitego bossa
 i otwiera mini mapę (można to wyłączyć w opcjach).
 
-**Obsługiwane raidy (57 bossów):** Naxxramas, Obsidian Sanctum, Eye of Eternity, Vault of Archavon,
-Onyxia's Lair, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby Sanctum.
+**Obsługiwane instancje (80 instancji, 448 bossów):**
+
+| Kategoria | Instancje |
+|---|---|
+| Lochy Classic (13-60) | Ragefire Chasm, Wailing Caverns, Deadmines, Shadowfang Keep, Blackfathom Deeps, Stockade, Scarlet Monastery (4 skrzydła), Gnomeregan, Razorfen Kraul, Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, Sunken Temple, Blackrock Depths, Lower/Upper Blackrock Spire, Dire Maul (3 skrzydła), Scholomance, Stratholme |
+| Raidy Classic (60) | Molten Core, Blackwing Lair, Zul'Gurub, Ruins of Ahn'Qiraj, Temple of Ahn'Qiraj |
+| Lochy TBC (60-70) | Hellfire Ramparts, Blood Furnace, Shattered Halls, Slave Pens, Underbog, Steamvault, Mana-Tombs, Auchenai Crypts, Sethekk Halls, Shadow Labyrinth, Old Hillsbrad, Black Morass, Mechanar, Botanica, Arcatraz, Magisters' Terrace |
+| Raidy TBC (70) | Karazhan, Gruul's Lair, Magtheridon's Lair, Serpentshrine Cavern, Tempest Keep, Hyjal Summit, Black Temple, Zul'Aman, Sunwell Plateau |
+| Lochy WotLK (69-80) | Utgarde Keep, Nexus, Azjol-Nerub, Ahn'kahet, Drak'Tharon Keep, Violet Hold, Gundrak, Halls of Stone, Halls of Lightning, Oculus, Utgarde Pinnacle, Culling of Stratholme, Trial of the Champion, Forge of Souls, Pit of Saron, Halls of Reflection |
+| Raidy WotLK (80) | Naxxramas, Obsidian Sanctum, Eye of Eternity, Vault of Archavon, Onyxia's Lair, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby Sanctum |
+
+W lochach addon też sam wybiera instancję i bossa, ale mapy domyślnie nie otwiera (opcja
+„Otwieraj mini mapę w lochach 5-osobowych”). Lochy Classic i TBC w kliencie 3.3.5a nie mają map,
+więc dla nich działa przewodnik, a mapa pokaże „Brak mapy”.
 
 ---
 
@@ -83,7 +96,10 @@ wypełnia się po kolejnych bossach. Ręcznie ustawisz pozycję z menu pod prawy
 
 ## 4. Przewodnik
 
-Po lewej jest lista bossów wybranego raidu. Raid zmienisz przyciskiem nad listą.
+Po lewej jest lista bossów wybranej instancji. Instancję zmienisz przyciskiem nad listą: menu jest
+podzielone na kategorie (lochy / raidy z Classic, TBC i WotLK), obok nazwy widać zakres poziomów,
+a zielona gwiazdka oznacza instancję, w której jesteś. Długą listę bossów przewiniesz kółkiem myszy.
+W lochach zakładka Role pokazuje notatki tylko tam, gdzie boss ich naprawdę wymaga.
 - Lewy klik na bossie go wybiera, prawy przełącza oznaczenie „zabity / żywy”.
 - **Przegląd instancji** (na górze listy) pokazuje opis raidu, rady dla lidera, ciekawostki i statystyki wszystkich bossów.
 
@@ -120,7 +136,10 @@ Nazwy biorą się z ID czarów, więc działa to na każdym języku klienta.
 
 ## 5. Automatyka i statystyki
 
-- **Wykrywanie raidu:** po nazwie pliku mapy (np. `IcecrownCitadel`) albo nazwie strefy.
+- **Wykrywanie instancji:** po nazwie strefy, a gdy jej nie ma na liście, po pliku mapy (np. `IcecrownCitadel`).
+  Kilka instancji ma wspólną nazwę strefy: skrzydła Scarlet Monastery, Dire Maul oraz Lower/Upper
+  Blackrock Spire. Wtedy addon zostawia skrzydło wybrane ręcznie, a po zaznaczeniu bossa z innego
+  skrzydła sam się przełącza.
 - **Wykrywanie bossa:** po targecie, ramkach bossów i combat logu (ID NPC), także gdy targetuje go ktoś inny.
 - **Walka:** start, gdy boss pojawi się w walce. Kill, gdy boss zginie (przy radach, np. Four Horsemen,
   muszą zginąć wszyscy). Wipe, gdy cały raid wyjdzie z walki, a boss żyje.
@@ -128,7 +147,9 @@ Nazwy biorą się z ID czarów, więc działa to na każdym języku klienta.
   Faction Champions): addon liczy kill, jeśli po walce żyje co najmniej połowa raidu. W razie pomyłki
   popraw to prawym klikiem na liście bossów.
 - **Log zgonów:** kto zginął, kiedy i od czego (ostatni otrzymany cios).
-- **Oznaczenia zabitych** dotyczą postaci i znikają same po 7 dniach. Ręcznie wyczyścisz je przez `/rc reset`.
+- **Oznaczenia zabitych** dotyczą postaci. W raidach znikają same po 7 dniach. W lochach (bez cotygodniowego
+  ID) addon zaczyna nowy przebieg, gdy wejdziesz ponownie po ponad godzinie od ostatniego zabicia albo
+  gdy wszystkie bossy były już zabite. Ręcznie wyczyścisz je przez `/rc reset`.
 - Statystyki (zabicia, wipe'y, rekordy) są wspólne dla wszystkich Twoich postaci.
 
 ---
@@ -165,6 +186,7 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 |---|---|
 | Automatyczny wybór raidu i bossa | wł. |
 | Otwieraj mini mapę po wejściu do raidu | wł. |
+| Otwieraj mini mapę w lochach 5-osobowych | wył. |
 | Podążaj za wyborem lidera / wysyłaj mój wybór | wł. / wł. |
 | Prefiks `[RaidCompass]` w ogłoszeniach | wł. |
 | Usuń polskie znaki | wył. |
@@ -179,7 +201,8 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 | Problem | Rozwiązanie |
 |---|---|
 | Zamiast polskich liter są puste miejsca | Opcje → „Usuń polskie znaki” |
-| Mapa pokazuje „Brak mapy” | ta strefa nie ma mapy w kliencie (np. niektóre małe instancje) |
+| Mapa pokazuje „Brak mapy” | ta strefa nie ma mapy w kliencie (lochy i raidy Classic/TBC w 3.3.5a) |
+| Addon wybrał złe skrzydło (SM, Dire Maul, BRS) | wybierz skrzydło w menu albo zaznacz bossa z tego skrzydła |
 | Mapa skacze albo pokazuje złe piętro | inny addon (np. Carbonite) zmienia mapę świata. Zamknij i otwórz dużą mapę (M) |
 | Zły boss oznaczony jako zabity | prawy klik na bossie w przewodniku albo `/rc reset` |
 | Okno uciekło poza ekran | `/rc resetpos` |

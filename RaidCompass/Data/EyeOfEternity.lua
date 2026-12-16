@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "EOE",
-  order = 3,
+  order = 603,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "TheEyeOfEternity" },
   zones = { "The Eye of Eternity", "Oko Wieczności" },
   en = {

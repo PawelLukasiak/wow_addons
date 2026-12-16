@@ -670,7 +670,7 @@ function RC:UpdateMapTips()
       text = table.concat(lines, "\n")
     else
       local label = ({ tank = L.TANK, heal = L.HEAL, dps = L.DPS, lead = L.LEAD })[mode]
-      text = "|cffffd100" .. label .. ":|r " .. (bt[mode] or "")
+      text = "|cffffd100" .. label .. ":|r " .. (bt[mode] or ("|cff9d9d9d" .. L.NO_ROLE_NOTES .. "|r"))
     end
   elseif inst then
     local it = self:T(inst)

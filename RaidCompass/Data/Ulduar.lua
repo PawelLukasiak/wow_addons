@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "ULD",
-  order = 6,
+  order = 606,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "Ulduar" },
   zones = { "Ulduar" },
   en = {

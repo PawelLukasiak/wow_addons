@@ -60,20 +60,59 @@ mapBtn:SetScript("OnClick", function() RC:ToggleMap() end)
 local instBtn = RC:CreateButton(G, "", LIST_W, 22)
 instBtn:SetPoint("TOPLEFT", G, "TOPLEFT", 16, -42)
 local instMenu = CreateFrame("Frame", "RaidCompassInstanceMenu", UIParent, "UIDropDownMenuTemplate")
-instBtn:SetScript("OnClick", function(self)
-  local menu = {}
-  for _, inst in ipairs(RC.instances) do
-    local here = (inst.key == RC.currentInstance) and " *" or ""
-    menu[#menu + 1] = {
-      text = RC:Safe(RC:T(inst).name) .. here,
-      checked = (inst.key == RC.sel.inst),
-      func = function()
-        local b = RC:FirstAliveBoss(inst)
-        RC:Select(inst.key, b and b.key, "user")
-      end,
-    }
+
+-- categories in leveling order; instances without a category count as Wrath raids
+RC.CATEGORIES = { "classic_d", "classic_r", "tbc_d", "tbc_r", "wotlk_d", "wotlk_r" }
+function RC:InstanceCategory(inst) return inst.cat or "wotlk_r" end
+
+local function instanceLabel(inst)
+  local label = RC:Safe(RC:T(inst).name)
+  if inst.level then label = label .. " " .. GREY .. "(" .. inst.level .. ")|r" end
+  if inst.key == RC.currentInstance then label = label .. " |cff40ff40*|r" end
+  return label
+end
+
+local function initInstMenu(frame, level)
+  level = level or 1
+  if level == 1 then
+    local selCat = RC:SelectedInstance() and RC:InstanceCategory(RC:SelectedInstance())
+    local curInst = RC.currentInstance and RC.instByKey[RC.currentInstance]
+    local curCat = curInst and RC:InstanceCategory(curInst)
+    for _, cat in ipairs(RC.CATEGORIES) do
+      local n = 0
+      for _, inst in ipairs(RC.instances) do
+        if RC:InstanceCategory(inst) == cat then n = n + 1 end
+      end
+      if n > 0 then
+        local text = RC:Safe(L["CAT_" .. cat])
+        if cat == selCat then text = GOLD .. text .. "|r" end
+        if cat == curCat then text = text .. " |cff40ff40*|r" end
+        UIDropDownMenu_AddButton({ text = text, value = cat, hasArrow = true, notCheckable = true }, level)
+      end
+    end
+  elseif level == 2 then
+    local cat = UIDROPDOWNMENU_MENU_VALUE
+    for _, inst in ipairs(RC.instances) do
+      if RC:InstanceCategory(inst) == cat then
+        local key = inst.key
+        UIDropDownMenu_AddButton({
+          text = instanceLabel(inst),
+          checked = (key == RC.sel.inst),
+          func = function()
+            local i = RC.instByKey[key]
+            local b = RC:FirstAliveBoss(i)
+            RC:Select(key, b and b.key, "user")
+            CloseDropDownMenus()
+          end,
+        }, level)
+      end
+    end
   end
-  EasyMenu(menu, instMenu, self, 0, 0, "MENU")
+end
+
+instBtn:SetScript("OnClick", function(self)
+  UIDropDownMenu_Initialize(instMenu, initInstMenu, "MENU")
+  ToggleDropDownMenu(1, nil, instMenu, self, 0, 0)
 end)
 
 ---------------------------------------------------------------------------
@@ -82,13 +121,17 @@ end)
 local listFrame = CreateFrame("Frame", nil, G)
 listFrame:SetPoint("TOPLEFT", instBtn, "BOTTOMLEFT", 0, -4)
 listFrame:SetWidth(LIST_W)
-listFrame:SetHeight(320)
+listFrame:SetHeight(320) -- must match LIST_H below
 listFrame:SetBackdrop(RC.BACKDROP)
 listFrame:SetBackdropColor(0, 0, 0, 0.5)
 listFrame:SetBackdropBorderColor(0.4, 0.4, 0.4, 1)
 
 local rows = {}
 local ROW_H = 18
+local LIST_H = 320
+local VISIBLE = math.floor((LIST_H - 10) / ROW_H)
+local listOffset = 0
+local scrollList
 
 local function getRow(i)
   local r = rows[i]
@@ -96,7 +139,9 @@ local function getRow(i)
   r = CreateFrame("Button", nil, listFrame)
   r:SetHeight(ROW_H)
   r:SetPoint("TOPLEFT", listFrame, "TOPLEFT", 5, -5 - (i - 1) * ROW_H)
-  r:SetPoint("RIGHT", listFrame, "RIGHT", -5, 0)
+  r:SetPoint("RIGHT", listFrame, "RIGHT", -16, 0)
+  r:EnableMouseWheel(true)
+  r:SetScript("OnMouseWheel", function(_, delta) scrollList(-delta) end)
   r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   r.sel = r:CreateTexture(nil, "BACKGROUND")
   r.sel:SetAllPoints()
@@ -131,29 +176,75 @@ local function getRow(i)
   return r
 end
 
-function RC:UpdateGuideList()
+-- entries: 0 = overview, 1..n = bosses; rows show entries listOffset .. listOffset+VISIBLE-1
+local upBtn = CreateFrame("Button", nil, listFrame)
+upBtn:SetWidth(16) upBtn:SetHeight(16)
+upBtn:SetPoint("TOPRIGHT", listFrame, "TOPRIGHT", -2, -3)
+upBtn:SetNormalTexture("Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up")
+upBtn:SetPushedTexture("Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Down")
+upBtn:SetHighlightTexture("Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Highlight", "ADD")
+upBtn:SetScript("OnClick", function() scrollList(-3) end)
+local downBtn = CreateFrame("Button", nil, listFrame)
+downBtn:SetWidth(16) downBtn:SetHeight(16)
+downBtn:SetPoint("BOTTOMRIGHT", listFrame, "BOTTOMRIGHT", -2, 3)
+downBtn:SetNormalTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
+downBtn:SetPushedTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Down")
+downBtn:SetHighlightTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Highlight", "ADD")
+downBtn:SetScript("OnClick", function() scrollList(3) end)
+listFrame:EnableMouseWheel(true)
+listFrame:SetScript("OnMouseWheel", function(_, delta) scrollList(-delta) end)
+
+local function maxOffset(inst)
+  return math.max(0, #inst.bosses + 1 - VISIBLE)
+end
+
+scrollList = function(delta)
+  local inst = RC:SelectedInstance()
+  if not inst then return end
+  listOffset = math.max(0, math.min(maxOffset(inst), listOffset + delta))
+  RC:UpdateGuideList(true)
+end
+
+local lastListInst
+function RC:UpdateGuideList(keepScroll)
   local inst = self:SelectedInstance()
   if not inst then return end
   instBtn:SetText(self:Fix(self:T(inst).name) .. " |TInterface\\ChatFrame\\ChatFrameExpandArrow:12|t")
   local sel = self.sel.boss
-  local r = getRow(1)
-  r.boss = nil
-  r.text:SetText(GOLD .. self:Fix(L.OVERVIEW) .. "|r")
-  r.check:Hide()
-  if sel then r.sel:Hide() else r.sel:Show() end
-  r:Show()
+  local selIndex = 0
   for i, boss in ipairs(inst.bosses) do
-    r = getRow(i + 1)
-    r.boss = boss
-    local killed = self:IsKilled(boss)
-    local name = self:T(boss).name
-    r.text:SetText((killed and GREY or "|cffffffff") .. i .. ". " .. self:Fix(name) .. "|r")
-    if killed then r.check:Show() else r.check:Hide() end
-    if boss.key == sel then r.sel:Show() else r.sel:Hide() end
-    r:Show()
+    if boss.key == sel then selIndex = i end
   end
-  for i = #inst.bosses + 2, #rows do rows[i]:Hide() end
-  listFrame:SetHeight(math.max(320, 10 + (#inst.bosses + 1) * ROW_H))
+  if inst.key ~= lastListInst then listOffset = 0 lastListInst = inst.key end
+  if not keepScroll then -- keep the selected entry visible
+    if selIndex < listOffset then listOffset = selIndex
+    elseif selIndex > listOffset + VISIBLE - 1 then listOffset = selIndex - VISIBLE + 1 end
+  end
+  listOffset = math.max(0, math.min(maxOffset(inst), listOffset))
+
+  for row = 1, VISIBLE do
+    local entry = listOffset + row - 1
+    local r = getRow(row)
+    if entry == 0 then
+      r.boss = nil
+      r.text:SetText(GOLD .. self:Fix(L.OVERVIEW) .. "|r")
+      r.check:Hide()
+      if sel then r.sel:Hide() else r.sel:Show() end
+      r:Show()
+    elseif inst.bosses[entry] then
+      local boss = inst.bosses[entry]
+      r.boss = boss
+      local killed = self:IsKilled(boss)
+      r.text:SetText((killed and GREY or "|cffffffff") .. entry .. ". " .. self:Fix(self:T(boss).name) .. "|r")
+      if killed then r.check:Show() else r.check:Hide() end
+      if boss.key == sel then r.sel:Show() else r.sel:Hide() end
+      r:Show()
+    else
+      r:Hide()
+    end
+  end
+  if listOffset > 0 then upBtn:Show() else upBtn:Hide() end
+  if listOffset < maxOffset(inst) then downBtn:Show() else downBtn:Hide() end
 end
 
 ---------------------------------------------------------------------------
@@ -241,7 +332,8 @@ local function buildContent(tab)
   local t = {}
 
   if not boss then -- instance overview (same for every tab)
-    t[#t + 1] = "|cffffffff" .. it.name .. "|r"
+    t[#t + 1] = "|cffffffff" .. it.name .. "|r" ..
+      (inst.level and ("  " .. GREY .. string.format(L.LEVEL_FMT, inst.level) .. "|r") or "")
     paragraph(t, it.info)
     heading(t, L.LEADER_TIPS)
     bullets(t, it.tips)
@@ -268,12 +360,13 @@ local function buildContent(tab)
     heading(t, L.LEAD)
     paragraph(t, bt.lead)
   elseif tab == "roles" then
+    local noNotes = GREY .. L.NO_ROLE_NOTES .. "|r"
     heading(t, "|TInterface\\Icons\\Ability_Defend:14|t " .. L.TANK)
-    paragraph(t, bt.tank)
+    paragraph(t, bt.tank or noNotes)
     heading(t, "|TInterface\\Icons\\Spell_Holy_FlashHeal:14|t " .. L.HEAL)
-    paragraph(t, bt.heal)
+    paragraph(t, bt.heal or noNotes)
     heading(t, "|TInterface\\Icons\\Ability_DualWield:14|t " .. L.DPS)
-    paragraph(t, bt.dps)
+    paragraph(t, bt.dps or noNotes)
   elseif tab == "leader" then
     heading(t, L.LEAD)
     paragraph(t, bt.lead)

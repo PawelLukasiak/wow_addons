@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "OS",
-  order = 2,
+  order = 602,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "TheObsidianSanctum" },
   zones = { "The Obsidian Sanctum", "Obsydianowe Sanktuarium" },
   en = {

@@ -11,8 +11,10 @@ Domyślny folder gry: `/Users/Pawel/Projects/wow` (inny: `WOW_DIR=/ścieżka ./d
 
 ## RaidCompass
 
-Pomocnik lidera raidu, PL/EN. Raidy: Naxxramas, Obsidian Sanctum, Eye of Eternity,
-Vault of Archavon, Onyxia, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby Sanctum (57 bossów).
+Pomocnik lidera raidów i lochów, PL/EN. Obejmuje **wszystkie instancje WoW 3.3.5a** (80 instancji, 448 bossów):
+- Classic: 25 lochów (Ragefire Chasm → Stratholme) i 5 raidów (MC, BWL, ZG, AQ20, AQ40)
+- Burning Crusade: 16 lochów i 9 raidów (Karazhan → Sunwell Plateau)
+- Wrath of the Lich King: 16 lochów i 9 raidów (Naxxramas → Ruby Sanctum)
 
 **Mini mapa** (`/rc map`, prawy klik na przycisku przy minimapie)
 - mapa instancji z piętrami, strzałka gracza, kropki raidu w kolorach klas
@@ -30,8 +32,9 @@ Vault of Archavon, Onyxia, Ulduar, Trial of the Crusader, Icecrown Citadel, Ruby
   ikony raidowe na target, wybór kanału
 
 **Automatyka**
-- wykrywanie raidu (plik mapy / strefa) i bossa (target, combat log, ramki bossów)
-- licznik zabić, wipe'ów, rekordowy czas, oznaczanie zabitych w tym ID (reset po 7 dniach)
+- wykrywanie instancji (strefa / plik mapy) i bossa (target, combat log, ramki bossów)
+- licznik zabić, wipe'ów, rekordowy czas, oznaczanie zabitych w tym ID (raidy: reset po 7 dniach,
+  lochy: nowy przebieg po godzinie przerwy)
 - synchronizacja z innymi graczami z addonem: wybór bossa lidera, pinezki, pozycje bossów
 
 Komendy: `/rc help`. Opcje: Interface → AddOns → RaidCompass.

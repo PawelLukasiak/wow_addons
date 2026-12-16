@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "TOC",
-  order = 7,
+  order = 607,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "TheArgentColiseum" },
   zones = { "Trial of the Crusader", "Trial of the Grand Crusader" },
   en = {

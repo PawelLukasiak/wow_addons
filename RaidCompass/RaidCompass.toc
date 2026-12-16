@@ -1,9 +1,9 @@
 ## Interface: 30300
 ## Title: |cff33ccffRaid|r|cffffd100Compass|r
-## Notes: Raid leader helper: mini map, boss tactics, raid tools and instance trivia (EN/PL).
-## Notes-plPL: Pomocnik lidera raidu: mini mapa, taktyki bossów, narzędzia raidowe i ciekawostki (PL/EN).
+## Notes: Raid and dungeon leader helper for every 3.3.5a instance: mini map, boss tactics, tools and trivia (EN/PL).
+## Notes-plPL: Pomocnik lidera raidów i lochów (wszystkie instancje 3.3.5a): mini mapa, taktyki, narzędzia i ciekawostki (PL/EN).
 ## Author: Pawel
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: RaidCompassDB
 ## SavedVariablesPerCharacter: RaidCompassCharDB
 
@@ -18,6 +18,77 @@ Data\Ulduar.lua
 Data\TrialOfTheCrusader.lua
 Data\IcecrownCitadel.lua
 Data\RubySanctum.lua
+Data\Classic\RagefireChasm.lua
+Data\Classic\WailingCaverns.lua
+Data\Classic\Deadmines.lua
+Data\Classic\ShadowfangKeep.lua
+Data\Classic\BlackfathomDeeps.lua
+Data\Classic\Stockade.lua
+Data\Classic\SMGraveyard.lua
+Data\Classic\Gnomeregan.lua
+Data\Classic\SMLibrary.lua
+Data\Classic\RazorfenKraul.lua
+Data\Classic\SMArmory.lua
+Data\Classic\SMCathedral.lua
+Data\Classic\RazorfenDowns.lua
+Data\Classic\Uldaman.lua
+Data\Classic\ZulFarrak.lua
+Data\Classic\Maraudon.lua
+Data\Classic\SunkenTemple.lua
+Data\Classic\BlackrockDepths.lua
+Data\Classic\LowerBlackrockSpire.lua
+Data\Classic\DireMaulEast.lua
+Data\Classic\DireMaulWest.lua
+Data\Classic\DireMaulNorth.lua
+Data\Classic\UpperBlackrockSpire.lua
+Data\Classic\Scholomance.lua
+Data\Classic\Stratholme.lua
+Data\Classic\MoltenCore.lua
+Data\Classic\BlackwingLair.lua
+Data\Classic\ZulGurub.lua
+Data\Classic\RuinsOfAhnQiraj.lua
+Data\Classic\TempleOfAhnQiraj.lua
+Data\TBC\HellfireRamparts.lua
+Data\TBC\BloodFurnace.lua
+Data\TBC\SlavePens.lua
+Data\TBC\Underbog.lua
+Data\TBC\ManaTombs.lua
+Data\TBC\AuchenaiCrypts.lua
+Data\TBC\OldHillsbrad.lua
+Data\TBC\SethekkHalls.lua
+Data\TBC\BlackMorass.lua
+Data\TBC\Mechanar.lua
+Data\TBC\Botanica.lua
+Data\TBC\Steamvault.lua
+Data\TBC\ShadowLabyrinth.lua
+Data\TBC\ShatteredHalls.lua
+Data\TBC\Arcatraz.lua
+Data\TBC\MagistersTerrace.lua
+Data\TBC\Karazhan.lua
+Data\TBC\GruulsLair.lua
+Data\TBC\MagtheridonsLair.lua
+Data\TBC\SerpentshrineCavern.lua
+Data\TBC\TempestKeep.lua
+Data\TBC\HyjalSummit.lua
+Data\TBC\BlackTemple.lua
+Data\TBC\ZulAman.lua
+Data\TBC\SunwellPlateau.lua
+Data\WotLK\UtgardeKeep.lua
+Data\WotLK\TheNexus.lua
+Data\WotLK\AzjolNerub.lua
+Data\WotLK\Ahnkahet.lua
+Data\WotLK\DrakTharonKeep.lua
+Data\WotLK\VioletHold.lua
+Data\WotLK\Gundrak.lua
+Data\WotLK\HallsOfStone.lua
+Data\WotLK\HallsOfLightning.lua
+Data\WotLK\TheOculus.lua
+Data\WotLK\UtgardePinnacle.lua
+Data\WotLK\CullingOfStratholme.lua
+Data\WotLK\TrialOfTheChampion.lua
+Data\WotLK\ForgeOfSouls.lua
+Data\WotLK\PitOfSaron.lua
+Data\WotLK\HallsOfReflection.lua
 Tracker.lua
 Tools.lua
 Sync.lua

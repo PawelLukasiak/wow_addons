@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "ONY",
-  order = 5,
+  order = 605,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "OnyxiasLair" },
   zones = { "Onyxia's Lair", "Leże Onyksji" },
   en = {

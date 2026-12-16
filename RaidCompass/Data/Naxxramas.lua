@@ -3,7 +3,9 @@ local RC = RaidCompass
 
 RC:RegisterInstance({
   key = "NAXX",
-  order = 1,
+  order = 601,
+  cat = "wotlk_r",
+  level = "80",
   maps = { "Naxxramas" },
   zones = { "Naxxramas" },
   en = {
