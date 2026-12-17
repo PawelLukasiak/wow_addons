@@ -18,6 +18,7 @@ RC.Locales.en = {
     "/rc deaths [report] - first deaths of the last fight",
     "/rc reset - clear kill marks of the selected raid",
     "/rc options | resetpos - options / reset window positions",
+    "/rc north - set the current facing as the map's zero direction",
   },
   MAP_HELP_LINES = {
     "Mini map: mouse wheel = zoom (follows you), click a boss marker = select it.",
@@ -25,6 +26,7 @@ RC.Locales.en = {
     "Right-click = menu (boss position, pin icon, share map with the raid, lock).",
     "Boss positions are learned automatically when you fight or kill a boss.",
     "Header: < > change boss, K/T/H/D/L tip mode, ! announce (right-click: raid warning), ? guide.",
+    "Rotating map: the direction you face when entering an instance is zero, the map turns with you.",
   },
   MINIMAP_TIP = { "Left-click: raid guide", "Right-click: mini map", "Middle-click: options", "Drag: move button" },
 
@@ -59,6 +61,10 @@ RC.Locales.en = {
   MENU_SHOW_RAID = "Show raid members",
   MENU_SHOW_TIPS = "Show tips below the map",
   MENU_ZOOM_RESET = "Reset zoom",
+  MENU_ROTATE = "Rotate map with my character",
+  MENU_ROTATE_ZERO = "Set current facing as zero",
+  OPT_MAP_ROTATE = "Rotate the map with my character",
+  ROTATE_ZERO_SET = "Map direction reset: you are now facing the zero direction.",
   MENU_HELP = "Help",
   ICON_1 = "Star", ICON_2 = "Circle", ICON_3 = "Diamond", ICON_4 = "Triangle",
   ICON_5 = "Moon", ICON_6 = "Square", ICON_7 = "Cross", ICON_8 = "Skull",
@@ -174,6 +180,7 @@ RC.Locales.pl = {
     "/rc deaths [report] - pierwsze zgony z ostatniej walki",
     "/rc reset - wyczyść zabitych bossów w wybranym raidzie",
     "/rc options | resetpos - opcje / reset pozycji okien",
+    "/rc north - ustaw obecny kierunek postaci jako zero mapy",
   },
   MAP_HELP_LINES = {
     "Mini mapa: kółko myszy = zoom (podąża za Tobą), klik na znacznik bossa = wybór bossa.",
@@ -181,6 +188,7 @@ RC.Locales.pl = {
     "Prawy klik = menu (pozycja bossa, ikona pinezki, udostępnij mapę raidowi, blokada).",
     "Pozycje bossów zapisują się same, gdy walczysz z bossem lub go zabijesz.",
     "Nagłówek: < > zmiana bossa, K/T/H/D/L tryb podpowiedzi, ! ogłoś (prawy: raid warning), ? przewodnik.",
+    "Obracanie mapy: kierunek przy wejściu do instancji to zero, mapa obraca się razem z Tobą.",
   },
   MINIMAP_TIP = { "Lewy klik: przewodnik raidowy", "Prawy klik: mini mapa", "Środkowy klik: opcje", "Przeciągnij: przesuń przycisk" },
 
@@ -214,6 +222,10 @@ RC.Locales.pl = {
   MENU_SHOW_RAID = "Pokazuj członków raidu",
   MENU_SHOW_TIPS = "Pokazuj podpowiedzi pod mapą",
   MENU_ZOOM_RESET = "Resetuj zoom",
+  MENU_ROTATE = "Obracaj mapę razem z postacią",
+  MENU_ROTATE_ZERO = "Ustaw obecny kierunek jako zero",
+  OPT_MAP_ROTATE = "Obracaj mapę razem z postacią",
+  ROTATE_ZERO_SET = "Kierunek mapy wyzerowany: patrzysz teraz w kierunku zero.",
   MENU_HELP = "Pomoc",
   ICON_1 = "Gwiazda", ICON_2 = "Koło", ICON_3 = "Romb", ICON_4 = "Trójkąt",
   ICON_5 = "Księżyc", ICON_6 = "Kwadrat", ICON_7 = "Krzyż", ICON_8 = "Czaszka",

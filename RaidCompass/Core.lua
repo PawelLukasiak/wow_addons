@@ -26,6 +26,7 @@ local DEFAULTS = {
   map = {
     shown = true, locked = false, scale = 1, alpha = 1, width = 280,
     showRaid = true, showTips = true, tipMode = "keys", zoom = 1,
+    rotate = true,            -- turn the map with the character (zero = facing at instance entry)
   },
   guide = { tab = "tactics" },
   minimap = { angle = 215, hide = false },
@@ -36,6 +37,7 @@ local DEFAULTS = {
 
 local CHAR_DEFAULTS = {
   killed = {},
+  entry = {},               -- { name = instance name, facing = radians } at the last instance entry
   lastDeaths = {},
 }
 
@@ -532,6 +534,8 @@ SlashCmdList["RAIDCOMPASS"] = function(msg)
     RC:Print(RC.L.KILLS_RESET)
   elseif cmd == "options" or cmd == "config" then
     RC:OpenOptions()
+  elseif cmd == "north" or cmd == "zero" then
+    RC:SetEntryFacing(true)
   elseif cmd == "resetpos" then
     RC:ResetPositions()
   else

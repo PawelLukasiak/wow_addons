@@ -94,6 +94,15 @@ prawym klikiem („ustaw pozycję bossa tutaj”).
 | Prawy klik | menu (pozycja bossa, ikona pinezki, udostępnij mapę, blokada, zoom, pomoc) |
 | Uchwyt w prawym dolnym rogu | zmiana rozmiaru |
 
+**Obracanie mapy** (od wersji 1.3.0, domyślnie włączone). Kierunek, w którym patrzy postać przy wejściu
+do instancji, to **kierunek zero**: mapa wygląda wtedy normalnie. Gdy postać się obraca, mapa obraca
+się razem z nią. Dzięki temu to, co na ekranie jest przed Tobą, zostaje w tym samym miejscu na mapie,
+a strzałka gracza cały czas wskazuje ten sam kierunek. Działa na zwykłych mapach i na schematach.
+- Przy obracaniu okno mapy jest kwadratowe, żeby cała instancja mieściła się pod każdym kątem.
+- Zero ustawia się na nowo za każdym wejściem do instancji. `/reload` w tej samej instancji go nie zmienia.
+- Zero ustawisz też ręcznie: menu pod prawym klikiem → „Ustaw obecny kierunek jako zero” albo `/rc north`.
+- Wyłączysz obracanie w menu pod prawym klikiem albo w opcjach („Obracaj mapę razem z postacią”).
+
 **Znaczniki bossów** zapisują się same. Addon zapamiętuje Twoją pozycję, gdy zaczynasz walkę
 z bossem, i poprawia ją po zabiciu. Przy pierwszym wejściu do raidu mapa jest więc pusta i
 wypełnia się po kolejnych bossach. Ręcznie ustawisz pozycję z menu pod prawym klikiem:
@@ -198,6 +207,7 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 | Prefiks `[RaidCompass]` w ogłoszeniach | wł. |
 | Usuń polskie znaki | wył. |
 | Blokada mapy, raid na mapie, podpowiedzi pod mapą | wył. / wł. / wł. |
+| Obracaj mapę razem z postacią | wł. |
 | Szerokość, skala i przezroczystość mapy | 280 / 1.0 / 1.0 |
 | Czas pulla | 10 s |
 
@@ -212,6 +222,8 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 | Schemat nie zgadza się z instancją | schematy są przybliżone. Przesuń bossa prawym klikiem i daj znać, co poprawić |
 | Addon wybrał złe skrzydło (SM, Dire Maul, BRS) | wybierz skrzydło w menu albo zaznacz bossa z tego skrzydła |
 | Mapa skacze albo pokazuje złe piętro | inny addon (np. Carbonite) zmienia mapę świata. Zamknij i otwórz dużą mapę (M) |
+| Mapa jest obrócona „krzywo” | zero to kierunek z wejścia. Stań przodem tam, gdzie chcesz mieć górę mapy, i wpisz `/rc north` |
+| Na obróconej mapie widać cienkie szwy | to łączenia kafelków mapy przy obrocie. Wyłącz obracanie, jeśli przeszkadzają |
 | Zły boss oznaczony jako zabity | prawy klik na bossie w przewodniku albo `/rc reset` |
 | Okno uciekło poza ekran | `/rc resetpos` |
 | Raid warning nie działa | musisz być liderem albo assistem |

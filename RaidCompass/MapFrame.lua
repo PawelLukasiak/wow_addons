@@ -147,9 +147,19 @@ local mapBg = map:CreateTexture(nil, "BACKGROUND")
 mapBg:SetAllPoints()
 mapBg:SetTexture(0, 0, 0, 0.6)
 
-local tiles = {}
+-- map tiles live on a canvas inside a scroll frame, which clips them to the map area
+-- (a rotated or zoomed map is larger than the window)
+local clip = CreateFrame("ScrollFrame", nil, map)
+clip:SetAllPoints(map)
+clip:SetFrameLevel(map:GetFrameLevel() + 1)
+local canvas = CreateFrame("Frame", nil, clip)
+canvas:SetWidth(280)
+canvas:SetHeight(187)
+clip:SetScrollChild(canvas)
+
+local tiles, tileFiles, cells = {}, {}, {}
 for i = 1, 12 do
-  local t = map:CreateTexture(nil, "ARTWORK")
+  local t = canvas:CreateTexture(nil, "ARTWORK")
   t:Hide()
   tiles[i] = t
 end
@@ -252,16 +262,25 @@ grip:SetScript("OnMouseUp", function() M.sizing = nil end)
 ---------------------------------------------------------------------------
 -- layout
 ---------------------------------------------------------------------------
-local view = { vx = 0, vy = 0, vw = MAP_W, vh = MAP_H, scale = 1 }
+local view = { vx = 0, vy = 0, vw = MAP_W, vh = MAP_H, scale = 1, rot = 0, c = 1, s = 0, rotating = false }
+local DIAG = math.sqrt(MAP_W * MAP_W + MAP_H * MAP_H)
+
+-- rotating map: square window, the whole map fits in it at any angle
+local function rotatingMode()
+  return RaidCompassDB.map.rotate and M.mapKey and true or false
+end
 local drawLayout -- defined with the map textures below
 
 function RC:LayoutMap()
   local db = RaidCompassDB.map
   local w = math.max(180, math.min(700, db.width or 280))
   local h = math.floor(w * MAP_H / MAP_W + 0.5)
-  if not M.mapKey then h = 40 end -- no map: just a slim strip with a note, tips stay below
+  if not M.mapKey then h = 40 -- no map: just a slim strip with a note, tips stay below
+  elseif rotatingMode() then h = w end
   map:SetWidth(w)
   map:SetHeight(h)
+  canvas:SetWidth(w)
+  canvas:SetHeight(h)
   M:SetWidth(w + PAD * 2)
   tips:SetWidth(w - 4)
   local total = HEADER_H + h + PAD + 4
@@ -281,6 +300,7 @@ end
 -- map textures
 ---------------------------------------------------------------------------
 local function setTiles(mapFile, level)
+  wipe(tileFiles)
   if not mapFile then
     for i = 1, 12 do tiles[i]:Hide() end
     if M.layout then
@@ -304,7 +324,10 @@ local function setTiles(mapFile, level)
   if texLevel > 0 and DungeonUsesTerrainMap and DungeonUsesTerrainMap() then texLevel = texLevel - 1 end
   local base = "Interface\\WorldMap\\" .. mapFile .. "\\" .. mapFile
   if texLevel > 0 then base = base .. texLevel .. "_" end
-  for i = 1, 12 do tiles[i]:SetTexture(base .. i) end
+  for i = 1, 12 do
+    tileFiles[i] = base .. i
+    tiles[i]:SetTexture(tileFiles[i])
+  end
   view.dirty = true
 end
 
@@ -332,8 +355,16 @@ end
 -- schematic map: dotted corridors, entrance / stairs / portal markers and area labels
 local NODE_COLOR = { entrance = { 0.2, 0.9, 0.3 }, stairs = { 0.4, 0.7, 1 }, portal = { 0.8, 0.4, 1 } }
 
+-- map fraction -> pixel offset in the map frame (rotated around the window centre)
 local function rawPixel(x, y)
-  return (x * MAP_W - view.vx) * view.scale, (y * MAP_H - view.vy) * view.scale
+  local px, py = (x * MAP_W - view.vx) * view.scale, (y * MAP_H - view.vy) * view.scale
+  if view.rot ~= 0 then
+    local hw, hh = map:GetWidth() / 2, map:GetHeight() / 2
+    local dx, dy = px - hw, py - hh
+    px = hw + dx * view.c - dy * view.s
+    py = hh + dx * view.s + dy * view.c
+  end
+  return px, py
 end
 
 local function inside(px, py)
@@ -436,8 +467,73 @@ drawLayout = function()
   for i = nm + 1, #nodeMarks do nodeMarks[i]:Hide() end
 end
 
+-- rotated map: every tile is cut into small cells; each cell is an upright texture
+-- covering the rotated cell, with its texture coordinates rotated to match
+local function getCell(i)
+  local t = cells[i]
+  if not t then
+    t = canvas:CreateTexture(nil, "ARTWORK")
+    cells[i] = t
+  end
+  return t
+end
+
+local function layoutCells()
+  local c, s, scale = view.c, view.s, view.scale
+  local ac, as = math.abs(c), math.abs(s)
+  local mw, mh = map:GetWidth(), map:GetHeight()
+  local cell = 16 -- source pixels per cell: keep cells around 30 px on screen
+  while cell < 128 and cell * 2 * scale <= 30 do cell = cell * 2 end
+  local n = 0
+  for i = 1, 12 do
+    local file = tileFiles[i]
+    if file then
+      local tx, ty = ((i - 1) % 4) * TILE, math.floor((i - 1) / 4) * TILE
+      for y0 = ty, ty + TILE - 1, cell do
+        for x0 = tx, tx + TILE - 1, cell do
+          local x1, y1 = math.min(x0 + cell, MAP_W), math.min(y0 + cell, MAP_H)
+          if x1 > x0 and y1 > y0 then
+            local scx, scy = (x0 + x1) / 2, (y0 + y1) / 2
+            local px, py = rawPixel(scx / MAP_W, scy / MAP_H)
+            local w, h = x1 - x0, y1 - y0
+            local hw = (w * ac + h * as) / 2 * scale
+            local hh = (w * as + h * ac) / 2 * scale
+            if px + hw > 0 and px - hw < mw and py + hh > 0 and py - hh < mh then
+              n = n + 1
+              local t = getCell(n)
+              if t.file ~= file then t:SetTexture(file) t.file = file end
+              t:ClearAllPoints()
+              t:SetPoint("CENTER", canvas, "TOPLEFT", px, -py)
+              t:SetWidth(hw * 2)
+              t:SetHeight(hh * 2)
+              -- screen corner offset -> source pixel (inverse rotation) -> tile texture coordinate
+              local function tc(dx, dy)
+                return (scx + (dx * c + dy * s) / scale - tx) / TILE, (scy + (-dx * s + dy * c) / scale - ty) / TILE
+              end
+              local ulx, uly = tc(-hw, -hh)
+              local llx, lly = tc(-hw, hh)
+              local urx, ury = tc(hw, -hh)
+              local lrx, lry = tc(hw, hh)
+              t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
+              t:Show()
+            end
+          end
+        end
+      end
+    end
+  end
+  for i = n + 1, #cells do cells[i]:Hide() end
+end
+
 local function layoutTiles()
   local vx, vy, vw, vh, scale = view.vx, view.vy, view.vw, view.vh, view.scale
+  if view.rotating and M.mapKey and next(tileFiles) then
+    for i = 1, 12 do tiles[i]:Hide() end
+    layoutCells()
+    drawLayout()
+    return
+  end
+  for i = #cells, 1, -1 do cells[i]:Hide() end
   for i = 1, 12 do
     local t = tiles[i]
     if M.mapKey then
@@ -465,14 +561,26 @@ end
 -- compute the visible part of the map (zoom follows the player)
 local function updateView(px, py)
   local zoom = M.zoom or 1
-  local vw, vh = MAP_W / zoom, MAP_H / zoom
+  local rotating = rotatingMode()
+  local rot = rotating and RC:MapRotation() or 0
   local cx, cy = MAP_W / 2, MAP_H / 2
   if zoom > 1 and px then cx, cy = px * MAP_W, py * MAP_H end
-  local vx = math.max(0, math.min(MAP_W - vw, cx - vw / 2))
-  local vy = math.max(0, math.min(MAP_H - vh, cy - vh / 2))
-  local scale = map:GetWidth() / vw
-  if view.dirty or math.abs(vx - view.vx) > 0.5 or math.abs(vy - view.vy) > 0.5 or scale ~= view.scale then
+  local vx, vy, vw, vh, scale
+  if rotating then
+    -- the map turns around the window centre (= the player when zoomed in)
+    scale = map:GetWidth() * zoom / DIAG
+    vw, vh = map:GetWidth() / scale, map:GetHeight() / scale
+    vx, vy = cx - vw / 2, cy - vh / 2
+  else
+    vw, vh = MAP_W / zoom, MAP_H / zoom
+    vx = math.max(0, math.min(MAP_W - vw, cx - vw / 2))
+    vy = math.max(0, math.min(MAP_H - vh, cy - vh / 2))
+    scale = map:GetWidth() / vw
+  end
+  if view.dirty or rotating ~= view.rotating or math.abs(rot - view.rot) > 0.01
+    or math.abs(vx - view.vx) > 0.5 or math.abs(vy - view.vy) > 0.5 or scale ~= view.scale then
     view.vx, view.vy, view.vw, view.vh, view.scale = vx, vy, vw, vh, scale
+    view.rotating, view.rot, view.c, view.s = rotating, rot, math.cos(rot), math.sin(rot)
     view.dirty = false
     layoutTiles()
   end
@@ -480,8 +588,7 @@ end
 
 -- map fraction -> pixel offset in the map frame (nil if outside the view)
 local function toPixel(x, y)
-  local px = (x * MAP_W - view.vx) * view.scale
-  local py = (y * MAP_H - view.vy) * view.scale
+  local px, py = rawPixel(x, y)
   if px < 0 or py < 0 or px > map:GetWidth() or py > map:GetHeight() then return nil end
   return px, py
 end
@@ -491,7 +598,14 @@ local function cursorToMap()
   local s = map:GetEffectiveScale()
   local fx = cx / s - map:GetLeft()
   local fy = map:GetTop() - cy / s
-  return (view.vx + fx / view.scale) / MAP_W, (view.vy + fy / view.scale) / MAP_H, fx, fy
+  local ux, uy = fx, fy
+  if view.rot ~= 0 then -- undo the rotation
+    local hw, hh = map:GetWidth() / 2, map:GetHeight() / 2
+    local dx, dy = fx - hw, fy - hh
+    ux = hw + dx * view.c + dy * view.s
+    uy = hh - dx * view.s + dy * view.c
+  end
+  return (view.vx + ux / view.scale) / MAP_W, (view.vy + uy / view.scale) / MAP_H, fx, fy
 end
 
 ---------------------------------------------------------------------------
@@ -646,7 +760,7 @@ function RC:UpdateMapPositions()
     if ax then
       place(arrow, ax, ay)
       local facing = GetPlayerFacing and GetPlayerFacing()
-      if facing then setRotation(arrow, facing) end
+      if facing then setRotation(arrow, facing - view.rot) end
     else
       arrow:Hide()
     end
@@ -797,6 +911,10 @@ function RC:OpenMapMenu(x, y)
     func = function() db.showTips = not db.showTips RC:UpdateMapTips() end }
   menu[#menu + 1] = { text = S(L.MENU_ZOOM_RESET), notCheckable = true,
     func = function() M.zoom = 1 db.zoom = 1 view.dirty = true end }
+  menu[#menu + 1] = { text = S(L.MENU_ROTATE), checked = db.rotate, keepShownOnClick = 1,
+    func = function() db.rotate = not db.rotate RC:LayoutMap() end }
+  menu[#menu + 1] = { text = S(L.MENU_ROTATE_ZERO), notCheckable = true,
+    func = function() RC:SetEntryFacing(true) end }
   menu[#menu + 1] = { text = S(L.MENU_HELP), notCheckable = true, func = function()
     for _, line in ipairs(L.MAP_HELP_LINES) do RC:Print(RC:Fix(line)) end
   end }
@@ -944,6 +1062,9 @@ RC:On("LANG_CHANGED", function() RC:UpdateMapTips() end)
 RC:On("KILLS_CHANGED", function() RC:UpdateMapTitle() end)
 RC:On("MAPDATA_CHANGED", function() RC:UpdateMapPositions() end)
 RC:On("OPTIONS_CHANGED", function() RC:UpdateMapTips() end)
+M.debug = { cells = cells, tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view }
+
+RC:On("ENTRY_FACING_CHANGED", function() view.dirty = true RC:UpdateMapPositions() end)
 
 for _, ev in ipairs({ "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }) do
   RC:RegisterEvent(ev, function() RC:RefreshMapTextures() end)

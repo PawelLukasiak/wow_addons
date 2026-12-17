@@ -116,6 +116,55 @@ for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
 end
 
 ---------------------------------------------------------------------------
+-- Map rotation: the facing at the moment of entering an instance is "zero"
+---------------------------------------------------------------------------
+-- force = true: take the current facing as zero right now (menu, /rc north)
+function RC:SetEntryFacing(force)
+  local facing = GetPlayerFacing and GetPlayerFacing()
+  if not facing then return false end
+  local entry = RaidCompassCharDB.entry
+  entry.facing = facing
+  entry.name = IsInInstance() and GetRealZoneText() or nil
+  if force then self:Print(self.L.ROTATE_ZERO_SET) end
+  self:Fire("ENTRY_FACING_CHANGED")
+  return true
+end
+
+-- called after every loading screen / zone change
+function RC:CheckInstanceEntry()
+  local inInstance = IsInInstance()
+  local name = inInstance and GetRealZoneText() or false
+  local prev = self.lastInstanceName
+  self.lastInstanceName = name
+  if not name then return end
+  local entry = RaidCompassCharDB.entry
+  -- first check after login or /reload: still in the same instance, keep the saved zero
+  if prev == nil and entry.name == name and entry.facing then return end
+  if prev ~= name then
+    -- facing may not be ready straight after the loading screen: retry a few times
+    local tries = 0
+    local function try()
+      tries = tries + 1
+      if not self:SetEntryFacing(false) and tries < 10 then self:After(0.5, try) end
+    end
+    try()
+  end
+end
+
+-- rotation of the map in radians (clockwise on screen), 0 when switched off
+function RC:MapRotation()
+  if not RaidCompassDB.map.rotate then return 0 end
+  local entry = RaidCompassCharDB.entry
+  local facing = GetPlayerFacing and GetPlayerFacing()
+  if not facing or not entry.facing then return 0 end
+  return facing - entry.facing
+end
+
+for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
+  RC:RegisterEvent(ev, function() RC:CheckInstanceEntry() end)
+end
+
+---------------------------------------------------------------------------
 -- Boss detection from units
 ---------------------------------------------------------------------------
 local function bossFromUnit(unit)
