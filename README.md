@@ -21,7 +21,7 @@ Pomocnik lidera raidów i lochów, PL/EN. Obejmuje **wszystkie instancje WoW 3.3
 - własne schematy 55 instancji Classic i TBC, które w kliencie 3.3.5a nie mają map
 - znaczniki bossów: pozycja zapisuje się sama przy walce/zabiciu, można ją też ustawić ręcznie (prawy klik)
 - pinezki z notatką (Shift+klik, Ctrl+klik usuwa), ikony raidowe, udostępnianie mapy raidowi
-- mapa obraca się razem z postacią: kierunek przy wejściu do instancji to zero (`/rc north` ustawia je ręcznie)
+- schematy starych instancji obracają się razem z postacią: kierunek przy wejściu to zero (`/rc north` ustawia je ręcznie)
 - zoom kółkiem myszy (podąża za graczem), zmiana rozmiaru uchwytem w rogu
 - pod mapą podpowiedzi: K = kluczowe punkty, T/H/D = tank/heal/dps, L = lider
 - licznik czasu walki i odliczanie pulla w nagłówku

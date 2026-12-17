@@ -481,67 +481,63 @@ fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.mapFrame.mapKey == "UtgardeKeep:1", "instance with a map draws it again")
 check(RC.mapFrame.map:GetHeight() > 100, "map area restored to full size")
 
-print("== rotating map")
+print("== rotating map (schematics only)")
 local dbg = RC.mapFrame.debug
 local function shownCount(list) local n = 0 for _, t in ipairs(list) do if t._shown then n = n + 1 end end return n end
 state.inInstance = false; state.zone = "Dalaran"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
-state.inInstance = true; state.instType = "party"; state.zone = "Utgarde Keep"; state.mapFile = "UtgardeKeep"; state.level = 1
+state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0
 state.facing = 0.5
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC.mapFrame.mapKey == "layout:ZF", "Zul'Farrak schematic shown")
 check(math.abs((RaidCompassCharDB.entry.facing or -1) - 0.5) < 1e-9, "entering an instance stores the facing as zero")
-check(RaidCompassCharDB.entry.name == "Utgarde Keep", "zero is tied to the instance")
-check(math.abs(RC:MapRotation()) < 1e-9, "no rotation right after entering")
+check(RaidCompassCharDB.entry.name == "Zul'Farrak", "zero is tied to the instance")
 RC:UpdateMapPositions()
-check(RC.mapFrame.map:GetHeight() == RC.mapFrame.map:GetWidth(), "rotating map uses a square window")
-check(shownCount(dbg.cells) > 0 and shownCount(dbg.tiles) == 0, "rotating map is drawn from rotated cells")
+check(math.abs(dbg.view.rot) < 1e-9, "no rotation right after entering")
+check(RC.mapFrame.map:GetHeight() == RC.mapFrame.map:GetWidth(), "rotating schematic uses a square window")
 state.facing = 0.5 + math.pi / 2
 RC:UpdateMapPositions()
-check(math.abs(RC:MapRotation() - math.pi / 2) < 1e-9, "turning 90 degrees rotates the map 90 degrees")
-check(math.abs(dbg.view.rot - math.pi / 2) < 1e-9, "view follows the rotation")
--- a point left of the centre moves to the top when the player turns left by 90 degrees
+check(math.abs(dbg.view.rot - math.pi / 2) < 1e-9, "turning 90 degrees rotates the schematic 90 degrees")
 local w = RC.mapFrame.map:GetWidth()
 local lx, ly = dbg.rawPixel(0.3, 0.5)
-check(math.abs(lx - w / 2) < 0.01 and ly < w / 2, "map turns the right way (left -> up)")
--- screen -> map -> screen round trip
+check(math.abs(lx - w / 2) < 0.01 and ly < w / 2, "schematic turns the right way (left -> up)")
 local mx, my, fx, fy = dbg.cursorToMap()
 local bx, by = dbg.rawPixel(mx, my)
-check(math.abs(bx - fx) < 1e-6 and math.abs(by - fy) < 1e-6, "clicks on a rotated map hit the right spot")
+check(math.abs(bx - fx) < 1e-6 and math.abs(by - fy) < 1e-6, "clicks on a rotated schematic hit the right spot")
 for _, z in ipairs({ 1, 1, 1, -1, -1, -1 }) do
   RC.mapFrame.map._scripts.OnMouseWheel(RC.mapFrame.map, z)
   state.facing = state.facing + 0.37
   RC:UpdateMapPositions()
 end
-check(true, "rotated map survives zoom and turning")
--- /reload inside the instance keeps the saved zero
+check(true, "rotated schematic survives zoom and turning")
 RC.lastInstanceName = nil
 state.facing = 2.5
 fire("PLAYER_ENTERING_WORLD") advance(1.5)
 check(math.abs(RaidCompassCharDB.entry.facing - 0.5) < 1e-9, "reload in the same instance keeps the zero")
--- leaving and entering again sets a new zero
-state.inInstance = false; state.zone = "Howling Fjord"
+state.inInstance = false; state.zone = "Tanaris"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
-state.inInstance = true; state.zone = "Utgarde Keep"; state.facing = 3
+state.inInstance = true; state.zone = "Zul'Farrak"; state.facing = 3
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(math.abs(RaidCompassCharDB.entry.facing - 3) < 1e-9, "re-entering sets a new zero")
 state.facing = 4
 SlashCmdList["RAIDCOMPASS"]("north")
 check(math.abs(RaidCompassCharDB.entry.facing - 4) < 1e-9, "/rc north takes the current facing as zero")
--- schematic rotates too
-state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0
-fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
-state.facing = 4 + 1
-RC:UpdateMapPositions()
-check(RC.mapFrame.mapKey == "layout:ZF" and math.abs(dbg.view.rot - 1) < 1e-9, "schematic rotates with the character")
--- switching rotation off restores the normal map
-RaidCompassDB.map.rotate = false
+-- real in-game maps never rotate
 state.zone = "Utgarde Keep"; state.mapFile = "UtgardeKeep"; state.level = 1
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+state.facing = 5.5
 RC:UpdateMapPositions()
-check(dbg.view.rot == 0 and shownCount(dbg.cells) == 0 and shownCount(dbg.tiles) > 0, "rotation off: plain tiles, no rotation")
-check(RC.mapFrame.map:GetHeight() < RC.mapFrame.map:GetWidth(), "rotation off: normal map shape")
+check(RC.mapFrame.mapKey == "UtgardeKeep:1", "real map shown")
+check(dbg.view.rot == 0 and shownCount(dbg.tiles) > 0, "real maps do not rotate")
+check(RC.mapFrame.map:GetHeight() < RC.mapFrame.map:GetWidth(), "real map keeps its normal shape")
+-- switching rotation off: schematic stays upright
+RaidCompassDB.map.rotate = false
+state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+RC:UpdateMapPositions()
+check(dbg.view.rot == 0 and RC.mapFrame.map:GetHeight() < RC.mapFrame.map:GetWidth(), "rotation off: upright schematic")
 RaidCompassDB.map.rotate = true
-check(RC.version == "1.3.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
+check(RC.version == "1.3.1", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)

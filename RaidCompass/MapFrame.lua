@@ -157,7 +157,7 @@ canvas:SetWidth(280)
 canvas:SetHeight(187)
 clip:SetScrollChild(canvas)
 
-local tiles, tileFiles, cells = {}, {}, {}
+local tiles = {}
 for i = 1, 12 do
   local t = canvas:CreateTexture(nil, "ARTWORK")
   t:Hide()
@@ -265,9 +265,10 @@ grip:SetScript("OnMouseUp", function() M.sizing = nil end)
 local view = { vx = 0, vy = 0, vw = MAP_W, vh = MAP_H, scale = 1, rot = 0, c = 1, s = 0, rotating = false }
 local DIAG = math.sqrt(MAP_W * MAP_W + MAP_H * MAP_H)
 
--- rotating map: square window, the whole map fits in it at any angle
+-- rotating map: only our hand-made schematics (old instances without a player position);
+-- square window, the whole schematic fits in it at any angle
 local function rotatingMode()
-  return RaidCompassDB.map.rotate and M.mapKey and true or false
+  return RaidCompassDB.map.rotate and M.mapKey and M.layout and true or false
 end
 local drawLayout -- defined with the map textures below
 
@@ -300,7 +301,6 @@ end
 -- map textures
 ---------------------------------------------------------------------------
 local function setTiles(mapFile, level)
-  wipe(tileFiles)
   if not mapFile then
     for i = 1, 12 do tiles[i]:Hide() end
     if M.layout then
@@ -324,10 +324,7 @@ local function setTiles(mapFile, level)
   if texLevel > 0 and DungeonUsesTerrainMap and DungeonUsesTerrainMap() then texLevel = texLevel - 1 end
   local base = "Interface\\WorldMap\\" .. mapFile .. "\\" .. mapFile
   if texLevel > 0 then base = base .. texLevel .. "_" end
-  for i = 1, 12 do
-    tileFiles[i] = base .. i
-    tiles[i]:SetTexture(tileFiles[i])
-  end
+  for i = 1, 12 do tiles[i]:SetTexture(base .. i) end
   view.dirty = true
 end
 
@@ -467,73 +464,8 @@ drawLayout = function()
   for i = nm + 1, #nodeMarks do nodeMarks[i]:Hide() end
 end
 
--- rotated map: every tile is cut into small cells; each cell is an upright texture
--- covering the rotated cell, with its texture coordinates rotated to match
-local function getCell(i)
-  local t = cells[i]
-  if not t then
-    t = canvas:CreateTexture(nil, "ARTWORK")
-    cells[i] = t
-  end
-  return t
-end
-
-local function layoutCells()
-  local c, s, scale = view.c, view.s, view.scale
-  local ac, as = math.abs(c), math.abs(s)
-  local mw, mh = map:GetWidth(), map:GetHeight()
-  local cell = 16 -- source pixels per cell: keep cells around 30 px on screen
-  while cell < 128 and cell * 2 * scale <= 30 do cell = cell * 2 end
-  local n = 0
-  for i = 1, 12 do
-    local file = tileFiles[i]
-    if file then
-      local tx, ty = ((i - 1) % 4) * TILE, math.floor((i - 1) / 4) * TILE
-      for y0 = ty, ty + TILE - 1, cell do
-        for x0 = tx, tx + TILE - 1, cell do
-          local x1, y1 = math.min(x0 + cell, MAP_W), math.min(y0 + cell, MAP_H)
-          if x1 > x0 and y1 > y0 then
-            local scx, scy = (x0 + x1) / 2, (y0 + y1) / 2
-            local px, py = rawPixel(scx / MAP_W, scy / MAP_H)
-            local w, h = x1 - x0, y1 - y0
-            local hw = (w * ac + h * as) / 2 * scale
-            local hh = (w * as + h * ac) / 2 * scale
-            if px + hw > 0 and px - hw < mw and py + hh > 0 and py - hh < mh then
-              n = n + 1
-              local t = getCell(n)
-              if t.file ~= file then t:SetTexture(file) t.file = file end
-              t:ClearAllPoints()
-              t:SetPoint("CENTER", canvas, "TOPLEFT", px, -py)
-              t:SetWidth(hw * 2)
-              t:SetHeight(hh * 2)
-              -- screen corner offset -> source pixel (inverse rotation) -> tile texture coordinate
-              local function tc(dx, dy)
-                return (scx + (dx * c + dy * s) / scale - tx) / TILE, (scy + (-dx * s + dy * c) / scale - ty) / TILE
-              end
-              local ulx, uly = tc(-hw, -hh)
-              local llx, lly = tc(-hw, hh)
-              local urx, ury = tc(hw, -hh)
-              local lrx, lry = tc(hw, hh)
-              t:SetTexCoord(ulx, uly, llx, lly, urx, ury, lrx, lry)
-              t:Show()
-            end
-          end
-        end
-      end
-    end
-  end
-  for i = n + 1, #cells do cells[i]:Hide() end
-end
-
 local function layoutTiles()
   local vx, vy, vw, vh, scale = view.vx, view.vy, view.vw, view.vh, view.scale
-  if view.rotating and M.mapKey and next(tileFiles) then
-    for i = 1, 12 do tiles[i]:Hide() end
-    layoutCells()
-    drawLayout()
-    return
-  end
-  for i = #cells, 1, -1 do cells[i]:Hide() end
   for i = 1, 12 do
     local t = tiles[i]
     if M.mapKey then
@@ -1062,7 +994,7 @@ RC:On("LANG_CHANGED", function() RC:UpdateMapTips() end)
 RC:On("KILLS_CHANGED", function() RC:UpdateMapTitle() end)
 RC:On("MAPDATA_CHANGED", function() RC:UpdateMapPositions() end)
 RC:On("OPTIONS_CHANGED", function() RC:UpdateMapTips() end)
-M.debug = { cells = cells, tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view }
+M.debug = { tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view }
 
 RC:On("ENTRY_FACING_CHANGED", function() view.dirty = true RC:UpdateMapPositions() end)
 
