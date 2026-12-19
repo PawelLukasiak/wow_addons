@@ -53,9 +53,10 @@ W lochach addon też sam wybiera instancję i bossa, ale mapy domyślnie nie otw
 w nich pozycji gracza. Dla tych 55 instancji addon rysuje własny, przybliżony schemat: kropkowane
 korytarze, wejście (zielone kółko), schody i portale (niebieskie i fioletowe), nazwy obszarów oraz
 bossów z numerami i nazwami (zabici na szaro, wybrany ze złotą czaszką). Na schemacie nie ma strzałki
-gracza, ale działają pinezki, zoom, kliknięcie bossa i udostępnianie mapy grupie. Schemat pokazuje
-wybraną instancję, więc w środku lochu możesz podejrzeć też inne skrzydło. Pozycję bossa poprawisz
-prawym klikiem („ustaw pozycję bossa tutaj”).
+gracza, ale działają pinezki, zoom, kliknięcie bossa i udostępnianie mapy grupie. W środku instancji
+schemat pokazuje tę, w której jesteś. Wyjątek to skrzydła z jedną nazwą strefy (Scarlet Monastery,
+Dire Maul, Blackrock Spire): skrzydło wybierzesz w przewodniku. Poza instancją schemat pokazuje
+instancję wybraną w przewodniku. Pozycję bossa poprawisz prawym klikiem („ustaw pozycję bossa tutaj”).
 
 ---
 
@@ -222,6 +223,7 @@ Polecenia od zwykłych członków raidu są ignorowane. Obie strony synchronizac
 | Mapa pokazuje „Brak mapy” | ta strefa nie ma ani mapy w kliencie, ani schematu w addonie |
 | Schemat nie zgadza się z instancją | schematy są przybliżone. Przesuń bossa prawym klikiem i daj znać, co poprawić |
 | Addon wybrał złe skrzydło (SM, Dire Maul, BRS) | wybierz skrzydło w menu albo zaznacz bossa z tego skrzydła |
+| W instancji widać mapę miasta, z którego się teleportowałeś | poprawione w 1.3.2. Jeśli wróci, wyślij zrzut |
 | Mapa skacze albo pokazuje złe piętro | inny addon (np. Carbonite) zmienia mapę świata. Zamknij i otwórz dużą mapę (M) |
 | Schemat jest obrócony „krzywo” | zero to kierunek z wejścia. Stań przodem tam, gdzie chcesz mieć górę schematu, i wpisz `/rc north` |
 | Zły boss oznaczony jako zabity | prawy klik na bossie w przewodniku albo `/rc reset` |

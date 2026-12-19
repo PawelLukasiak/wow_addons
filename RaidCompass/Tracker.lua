@@ -31,6 +31,17 @@ function RC:GetMapState()
   local mapFile = GetMapInfo()
   local level = GetCurrentMapDungeonLevel and GetCurrentMapDungeonLevel() or 0
   if not mapFile or mapFile == "" or CONTINENT_MAPS[mapFile:lower()] then return nil, 0 end
+  -- Inside an instance with no map of its own the client keeps the previous map, e.g. the
+  -- city you teleported from. Accept a map only if it gives us a position, or it is a known
+  -- map of the instance we are in (some floors of real instance maps have no position).
+  if IsInInstance() then
+    local x, y = GetPlayerMapPosition("player")
+    if not x or (x == 0 and y == 0) then
+      local byMap = self:FindInstanceByMap(mapFile)
+      local byZone = self:FindInstanceByZone(GetRealZoneText())
+      if not byMap or byZone ~= byMap then return nil, 0 end
+    end
+  end
   return mapFile, level or 0
 end
 
@@ -45,6 +56,15 @@ function RC:FindInstanceByMap(mapFile)
       if m:lower() == lower then return inst end
     end
   end
+end
+
+function RC:InstanceMatchesZone(inst, zone)
+  if not inst or not zone or zone == "" then return false end
+  if inst.en.name == zone or (inst.pl and inst.pl.name == zone) then return true end
+  for _, z in ipairs(inst.zones or {}) do
+    if z == zone then return true end
+  end
+  return false
 end
 
 function RC:FindInstanceByZone(zone)
@@ -140,15 +160,7 @@ function RC:CheckInstanceEntry()
   local entry = RaidCompassCharDB.entry
   -- first check after login or /reload: still in the same instance, keep the saved zero
   if prev == nil and entry.name == name and entry.facing then return end
-  if prev ~= name then
-    -- facing may not be ready straight after the loading screen: retry a few times
-    local tries = 0
-    local function try()
-      tries = tries + 1
-      if not self:SetEntryFacing(false) and tries < 10 then self:After(0.5, try) end
-    end
-    try()
-  end
+  if prev ~= name then self:SetEntryFacing(false) end
 end
 
 -- rotation of the map in radians (clockwise on screen), 0 when switched off
@@ -160,8 +172,9 @@ function RC:MapRotation()
   return facing - entry.facing
 end
 
+-- checked a moment after the loading screen, when zone name and facing are settled
 for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do
-  RC:RegisterEvent(ev, function() RC:CheckInstanceEntry() end)
+  RC:RegisterEvent(ev, function() RC:After(1, function() RC:CheckInstanceEntry() end) end)
 end
 
 ---------------------------------------------------------------------------
@@ -392,11 +405,18 @@ end)
 ---------------------------------------------------------------------------
 -- instance whose schematic to draw when the client has no map: the selected instance,
 -- else the one we are in
+-- Inside an instance: the one we are in (or another wing of the same zone picked in the
+-- guide, e.g. Scarlet Monastery). Outside: the selected instance.
 function RC:LayoutInstance()
   local sel = self:SelectedInstance()
-  if sel and self.layouts[sel.key] then return sel end
   local cur = self.currentInstance and self.instByKey[self.currentInstance]
-  if cur and self.layouts[cur.key] then return cur end
+  if IsInInstance() and cur then
+    if sel and sel ~= cur and self.layouts[sel.key] and self:InstanceMatchesZone(sel, GetRealZoneText()) then
+      return sel
+    end
+    return self.layouts[cur.key] and cur or nil
+  end
+  if sel and self.layouts[sel.key] then return sel end
 end
 
 function RC:CurrentMapKey()
@@ -409,7 +429,7 @@ function RC:CurrentMapKey()
 end
 
 function RC:LearnBossPosition(boss, overwrite)
-  if not (WorldMapFrame and WorldMapFrame:IsShown()) then SetMapToCurrentZone() end
+  if not self:RefreshCurrentMap() then return end -- world map open: positions refer to the browsed zone
   local key = self:CurrentMapKey()
   if not key then return end
   local inst = self:FindInstanceByMap((self:GetMapState()))

@@ -170,9 +170,14 @@ noMap:SetPoint("LEFT", map, "LEFT", 6, 0)
 noMap:SetPoint("RIGHT", map, "RIGHT", -6, 0)
 noMap:SetTextColor(0.7, 0.7, 0.7)
 
-local overlay = CreateFrame("Frame", nil, map)
-overlay:SetAllPoints()
-overlay:SetFrameLevel(map:GetFrameLevel() + 3)
+-- markers, names and the arrow sit above the tiles, clipped to the map area as well
+local overlayClip = CreateFrame("ScrollFrame", nil, map)
+overlayClip:SetAllPoints(map)
+overlayClip:SetFrameLevel(map:GetFrameLevel() + 3)
+local overlay = CreateFrame("Frame", nil, overlayClip)
+overlay:SetWidth(280)
+overlay:SetHeight(187)
+overlayClip:SetScrollChild(overlay)
 
 local arrow = overlay:CreateTexture(nil, "OVERLAY")
 arrow:SetTexture("Interface\\Minimap\\MinimapArrow")
@@ -268,7 +273,10 @@ local DIAG = math.sqrt(MAP_W * MAP_W + MAP_H * MAP_H)
 -- rotating map: only our hand-made schematics (old instances without a player position);
 -- square window, the whole schematic fits in it at any angle
 local function rotatingMode()
-  return RaidCompassDB.map.rotate and M.mapKey and M.layout and true or false
+  if not (RaidCompassDB.map.rotate and M.mapKey and M.layout and IsInInstance()) then return false end
+  -- the zero belongs to the instance we entered, so only its own schematic turns
+  local entry = RaidCompassCharDB.entry
+  return entry.name ~= nil and RC:InstanceMatchesZone(M.layoutInst, entry.name)
 end
 local drawLayout -- defined with the map textures below
 
@@ -282,6 +290,8 @@ function RC:LayoutMap()
   map:SetHeight(h)
   canvas:SetWidth(w)
   canvas:SetHeight(h)
+  overlay:SetWidth(w)
+  overlay:SetHeight(h)
   M:SetWidth(w + PAD * 2)
   tips:SetWidth(w - 4)
   local total = HEADER_H + h + PAD + 4
@@ -330,7 +340,8 @@ end
 
 function RC:RefreshMapTextures(force)
   if not M:IsShown() then return end
-  self:RefreshCurrentMap()
+  -- world map window open: the map API shows whatever zone the user browses, wait for it to close
+  if not self:RefreshCurrentMap() then return end
   local mapFile, level = self:GetMapState()
   local key, layInst
   if mapFile then
@@ -397,7 +408,7 @@ drawLayout = function()
               nd = nd + 1
               local d = pathDots[nd]
               if not d then
-                d = map:CreateTexture(nil, "ARTWORK")
+                d = canvas:CreateTexture(nil, "ARTWORK")
                 d:SetTexture(MEDIA .. "dot")
                 d:SetWidth(4)
                 d:SetHeight(4)
@@ -494,6 +505,11 @@ end
 local function updateView(px, py)
   local zoom = M.zoom or 1
   local rotating = rotatingMode()
+  if rotating ~= view.rotating and M.mapKey then
+    -- square window while rotating: re-layout the frame first
+    view.rotating = rotating
+    RC:LayoutMap()
+  end
   local rot = rotating and RC:MapRotation() or 0
   local cx, cy = MAP_W / 2, MAP_H / 2
   if zoom > 1 and px then cx, cy = px * MAP_W, py * MAP_H end
@@ -509,7 +525,7 @@ local function updateView(px, py)
     vy = math.max(0, math.min(MAP_H - vh, cy - vh / 2))
     scale = map:GetWidth() / vw
   end
-  if view.dirty or rotating ~= view.rotating or math.abs(rot - view.rot) > 0.01
+  if view.dirty or math.abs(rot - view.rot) > 0.02
     or math.abs(vx - view.vx) > 0.5 or math.abs(vy - view.vy) > 0.5 or scale ~= view.scale then
     view.vx, view.vy, view.vw, view.vh, view.scale = vx, vy, vw, vh, scale
     view.rotating, view.rot, view.c, view.s = rotating, rot, math.cos(rot), math.sin(rot)
@@ -558,7 +574,7 @@ local function updateObjects()
 
   -- raid / party members
   local n = 0
-  if db.map.showRaid and M.mapKey then
+  if db.map.showRaid and M.mapKey and not M.browsing then
     for unit, name in RC:GroupUnits() do
       if not UnitIsUnit(unit, "player") then
         local x, y = GetPlayerMapPosition(unit)
@@ -678,7 +694,10 @@ local lastRefresh = 0
 function RC:UpdateMapPositions()
   if not M:IsShown() then return end
   local px, py = GetPlayerMapPosition("player")
-  if not px or (px == 0 and py == 0) then
+  M.browsing = WorldMapFrame and WorldMapFrame:IsShown() -- positions refer to the browsed zone
+  if M.browsing then
+    px, py = nil, nil
+  elseif not px or (px == 0 and py == 0) then
     px, py = nil, nil
     -- somebody may have moved the world map elsewhere: re-sync (throttled)
     if GetTime() - lastRefresh > 3 then
@@ -996,6 +1015,7 @@ RC:On("MAPDATA_CHANGED", function() RC:UpdateMapPositions() end)
 RC:On("OPTIONS_CHANGED", function() RC:UpdateMapTips() end)
 M.debug = { tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view }
 
+RC:On("INSTANCE_CHANGED", function() RC:RefreshMapTextures(true) end)
 RC:On("ENTRY_FACING_CHANGED", function() view.dirty = true RC:UpdateMapPositions() end)
 
 for _, ev in ipairs({ "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }) do

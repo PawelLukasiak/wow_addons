@@ -463,7 +463,8 @@ check(RC:CurrentMapKey() == "layout:ZF", "pins and sharing use the schematic key
 RC:AddPin(RC:CurrentMapKey(), 0.5, 0.5, 2, "tu", "Tester")
 check(#RaidCompassDB.pins["layout:ZF"] == 1, "pin on the schematic")
 RC:Select("SFK", nil, "user") advance(0.5)
-check(RC.mapFrame.mapKey == "layout:SFK", "schematic follows the selected instance")
+check(RC.mapFrame.mapKey == "layout:ZF", "inside ZF the map stays on ZF even if another instance is picked")
+RC:Select("ZF", nil, "user") advance(0.5)
 for _, inst in ipairs(RC.instances) do
   if RC.layouts[inst.key] then
     RC:Select(inst.key, nil, "user")
@@ -480,6 +481,25 @@ state.zone = "Utgarde Keep"; state.mapFile = "UtgardeKeep"; state.level = 1
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.mapFrame.mapKey == "UtgardeKeep:1", "instance with a map draws it again")
 check(RC.mapFrame.map:GetHeight() > 100, "map area restored to full size")
+
+print("== teleport from a city into an old instance")
+state.inInstance = false; state.zone = "Dalaran"; state.mapFile = "Dalaran"; state.level = 1; state.playerPos = { 0.5, 0.5 }
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC.mapFrame.mapKey == "Dalaran:1", "city map outside")
+-- teleported: zone is the instance, but the client still reports the city map and no position
+state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.playerPos = { 0, 0 }
+state.facing = 1.0
+fire("PLAYER_ENTERING_WORLD") advance(1.5)
+check(RC.mapFrame.mapKey == "layout:ZF", "stale city map ignored, schematic shown (" .. tostring(RC.mapFrame.mapKey) .. ")")
+check(RC:CurrentMapKey() == "layout:ZF", "pins use the schematic, not the city")
+state.facing = 1.0 + 0.8
+RC:UpdateMapPositions()
+check(math.abs(RC.mapFrame.debug.view.rot - 0.8) < 1e-9, "schematic rotates after a teleport")
+-- a real instance map with a floor that gives no position is still kept
+state.zone = "Icecrown Citadel"; state.instType = "raid"; state.mapFile = "IcecrownCitadel"; state.level = 2
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC.mapFrame.mapKey == "IcecrownCitadel:2", "own instance map kept without a position")
+state.playerPos = { 0.4, 0.5 }; state.level = 1
 
 print("== rotating map (schematics only)")
 local dbg = RC.mapFrame.debug
@@ -537,7 +557,46 @@ fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 RC:UpdateMapPositions()
 check(dbg.view.rot == 0 and RC.mapFrame.map:GetHeight() < RC.mapFrame.map:GetWidth(), "rotation off: upright schematic")
 RaidCompassDB.map.rotate = true
-check(RC.version == "1.3.1", "version read from the TOC (" .. tostring(RC.version) .. ")")
+print("== review regressions")
+-- world map window open: the mini map must not follow the browsed zone
+state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0; state.playerPos = { 0, 0 }
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+check(RC.mapFrame.mapKey == "layout:ZF", "in ZF before opening the world map")
+WorldMapFrame._shown = true
+state.mapFile = "Barrens"; state.playerPos = { 0.3, 0.3 }
+RC:RefreshMapTextures() RC:UpdateMapPositions() advance(6)
+check(RC.mapFrame.mapKey == "layout:ZF", "browsing the world map does not replace the mini map")
+WorldMapFrame._shown = false
+state.mapFile = "Kalimdor"; state.playerPos = { 0, 0 }
+RC:RefreshMapTextures()
+check(RC.mapFrame.mapKey == "layout:ZF", "still ZF after closing the world map")
+-- stale map of another known instance (teleport out of ICC into an old instance)
+state.mapFile = "IcecrownCitadel"; state.level = 1
+RC:RefreshMapTextures()
+check(RC.mapFrame.mapKey == "layout:ZF", "stale map of another instance ignored")
+-- Scarlet Monastery: another wing of the same zone may be shown, and it rotates
+state.inInstance = false; state.zone = "Tirisfal Glades"; state.mapFile = "Tirisfal"
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+state.inInstance = true; state.zone = "Scarlet Monastery"; state.mapFile = "Tirisfal"; state.facing = 0.2
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+local smKey = RC.mapFrame.mapKey
+check(smKey and smKey:find("^layout:SM"), "Scarlet Monastery schematic (" .. tostring(smKey) .. ")")
+local other = (smKey == "layout:SMLIB") and "SMARM" or "SMLIB"
+RC:Select(other, nil, "user") advance(0.5)
+check(RC.mapFrame.mapKey == "layout:" .. other, "another SM wing can be shown from the guide")
+state.facing = 0.2 + 0.5
+RC:UpdateMapPositions()
+check(math.abs(RC.mapFrame.debug.view.rot - 0.5) < 1e-9, "SM wing rotates with the same zero")
+-- outside instances a schematic picked in the guide never rotates
+state.inInstance = false; state.zone = "Tanaris"; state.mapFile = "Kalimdor"
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+RC:Select("ZF", nil, "user") advance(0.5)
+state.facing = 3
+RC:UpdateMapPositions()
+check(RC.mapFrame.mapKey == "layout:ZF" and RC.mapFrame.debug.view.rot == 0, "schematic outside an instance stays upright")
+state.playerPos = { 0.4, 0.5 }
+
+check(RC.version == "1.3.2", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)
