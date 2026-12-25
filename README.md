@@ -43,10 +43,22 @@ Komendy: `/rc help`. Opcje: Interface → AddOns → RaidCompass.
 
 📖 **Pełna instrukcja:** [docs/RaidCompass_INSTRUKCJA.md](docs/RaidCompass_INSTRUKCJA.md)
 
+## PartyBlacklist
+
+Czarna lista graczy, PL/EN. Gdy ktoś z listy trafi do twojej grupy (albo ty do jego), addon krzyczy na `/p`
+z nickiem i powodem, a tobie pokazuje ostrzeżenie na środku ekranu z dźwiękiem.
+
+- `/bl` – okno z listą: dodawanie, edycja (klik w wiersz), usuwanie, opcje
+- `/bl add Nick [powód]`, `/bl cel [powód]` (zaznaczony gracz), `/bl del Nick`, `/bl list`
+- `/bl test` – podgląd wiadomości, `/bl shout` – krzyczenie wł./wył., `/bl reason` – powód wł./wył.
+- krzyczy raz na wspólną grupę; w raidzie i na BG ostrzeżenie widzisz tylko ty
+- lista jest wspólna dla wszystkich postaci na koncie
+
 ### Rozwój
 
 Struktura repo, cykl pracy i ograniczenia API 3.3.5: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
 
 - `lua tools/validate.lua` – sprawdza dane raidów (format: `docs/DATA_FORMAT.md`)
 - `lua tools/test_addon.lua` – test offline z zaślepkami API WoW 3.3.5 (ładowanie, UI, walka, pull, sync)
+- `lua tools/test_blacklist.lua` – test offline addonu PartyBlacklist
 - `python3 tools/make_media.py` – generuje tekstury w `RaidCompass/Media`

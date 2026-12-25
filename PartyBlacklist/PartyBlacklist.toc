@@ -1,0 +1,12 @@
+## Interface: 30300
+## Title: |cffff3333Party|r|cffffd100Blacklist|r
+## Notes: Personal player blacklist. Shouts on /p when a listed player is in your party. /bl
+## Notes-plPL: Czarna lista graczy. Krzyczy na /p, gdy ktoś z listy trafi do twojej grupy. /bl
+## Author: Pawel
+## Version: 1.0.0
+## SavedVariables: PartyBlacklistDB
+## SavedVariablesPerCharacter: PartyBlacklistCharDB
+
+Locales.lua
+Core.lua
+Window.lua
