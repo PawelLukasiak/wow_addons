@@ -81,3 +81,9 @@ RC:RegisterLayout("ZF", {          -- klucz instancji z Data
 
 `kind`: `entrance`, `portal`, `stairs`. Etykiety węzłów (`en`/`pl`) są opcjonalne, ale muszą być obie.
 Walidacja: `lua tools/validate.lua Layouts/Plik.lua`.
+
+## Drogi po instancjach
+
+`RaidCompass/Routes.lua`: `R("KLUCZ", { kroki po polsku }, { kroki po angielsku })`. Każda instancja musi mieć
+drogę w obu językach, 3–5 kroków i tyle samo w PL i EN. Jeden krok to jedna linia czatu: maksymalnie 240 bajtów
+(polskie litery liczą się podwójnie), bez `|` i nowych linii. Sprawdza to `lua tools/validate.lua`.

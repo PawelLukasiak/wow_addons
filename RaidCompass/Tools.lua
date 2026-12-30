@@ -53,6 +53,40 @@ function RC:AnnounceBoss(kind)
 end
 
 ---------------------------------------------------------------------------
+-- Route through the instance: always on /p, in the language of the clicked button
+---------------------------------------------------------------------------
+-- the instance we are in (or the wing of the same zone picked in the guide), else the selected one
+function RC:RouteInstance()
+  local sel = self:SelectedInstance()
+  local cur = self.currentInstance and self.instByKey[self.currentInstance]
+  if IsInInstance() and cur and not self:InstanceMatchesZone(sel, GetRealZoneText()) then return cur end
+  return sel
+end
+
+local ROUTE_COOLDOWN = 10
+local lastRoute = {}
+function RC:SendRoute(lang)
+  local inst = self:RouteInstance()
+  local steps = inst and self.routes[inst.key] and self.routes[inst.key][lang]
+  if not steps then return end
+  local lines = { prefix() .. (lang == "pl" and "Droga: " or "Route: ") .. (inst[lang] or inst.en).name }
+  for i, s in ipairs(steps) do lines[#lines + 1] = i .. ") " .. s end
+  -- party members are counted for your own subgroup in a raid too, and /p goes there
+  if GetNumPartyMembers() == 0 then
+    self:Print(L.ROUTE_NO_PARTY)
+    self:Send(lines, "LOCAL")
+    return
+  end
+  local id, now = inst.key .. lang, GetTime()
+  if lastRoute[id] and now - lastRoute[id] < ROUTE_COOLDOWN then -- double click: don't flood the party
+    self:Print(L.ROUTE_WAIT)
+    return
+  end
+  lastRoute[id] = now
+  self:Send(lines, "PARTY")
+end
+
+---------------------------------------------------------------------------
 -- Pull timer (chat countdown)
 ---------------------------------------------------------------------------
 RC.pullTimers = nil

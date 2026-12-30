@@ -529,6 +529,9 @@ SlashCmdList["RAIDCOMPASS"] = function(msg)
     RC:SelectStep(-1)
   elseif cmd == "announce" then
     RC:AnnounceBoss("keys")
+  elseif cmd == "route" or cmd == "droga" then
+    local l = rest:lower()
+    RC:SendRoute((l == "pl" or l == "en") and l or RC:Lang())
   elseif cmd == "reset" then
     RC:ResetKills(RC.sel.inst)
     RC:Print(RC.L.KILLS_RESET)

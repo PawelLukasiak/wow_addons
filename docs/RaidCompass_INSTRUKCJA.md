@@ -105,6 +105,14 @@ z gry (np. WotLK) się nie obracają.
 - Zero ustawisz też ręcznie: menu pod prawym klikiem → „Ustaw obecny kierunek jako zero” albo `/rc north`.
 - Wyłączysz obracanie w menu pod prawym klikiem albo w opcjach.
 
+**Droga po instancji** (od wersji 1.4.0). Przyciski **Droga PL** i **Route EN** w lewym dolnym rogu mapy
+wysyłają drużynie najszybszą drogę po instancji, po polsku albo po angielsku. Te same przyciski są na dole
+przewodnika, w menu pod prawym klikiem i jako komendy `/rc route pl` oraz `/rc route en`.
+- Droga idzie zawsze na `/p`, niezależnie od ustawionego kanału. W raidzie widzi ją tylko Twoja podgrupa.
+- W instancji wysyłana jest droga po tej instancji, a poza nią po instancji wybranej w przewodniku.
+- Bez drużyny drogę widzisz tylko Ty. Tę samą drogę wyślesz ponownie po 10 sekundach.
+- Treść przeczytasz wcześniej w przewodniku, w przeglądzie instancji.
+
 **Znaczniki bossów** zapisują się same. Addon zapamiętuje Twoją pozycję, gdy zaczynasz walkę
 z bossem, i poprawia ją po zabiciu. Przy pierwszym wejściu do raidu mapa jest więc pusta i
 wypełnia się po kolejnych bossach. Ręcznie ustawisz pozycję z menu pod prawym klikiem:

@@ -6,7 +6,7 @@ local errors, warnings = 0, 0
 local function err(msg) errors = errors + 1; print("ERROR: " .. msg) end
 local function warn(msg) warnings = warnings + 1; print("WARN:  " .. msg) end
 
-RaidCompass = { instances = {}, layouts = {} }
+RaidCompass = { instances = {}, layouts = {}, routes = {} }
 function RaidCompass:RegisterInstance(def) table.insert(self.instances, def) end
 local layoutOrder = {}
 function RaidCompass:RegisterLayout(key, def)
@@ -166,6 +166,24 @@ for _, key in ipairs(layoutOrder) do
     for i, l in ipairs(lay.labels or {}) do
       if not coord(l.x) or not coord(l.y) or type(l.en) ~= "string" or type(l.pl) ~= "string" then
         err(p .. ".labels[" .. i .. "] needs x, y (0..1), en, pl")
+      end
+    end
+  end
+end
+
+-- routes (posted on /p, one chat line per step); only on a full run
+if not (arg and #arg > 0) then
+  local chunk, e = loadfile(root .. "Routes.lua")
+  if not chunk then err(e) else chunk() end
+  for key in pairs(RaidCompass.routes) do
+    if not byKey[key] then err("route " .. key .. ": no instance with this key") end
+  end
+  for key in pairs(byKey) do
+    local r = RaidCompass.routes[key]
+    if not r then err("route " .. key .. " missing") else
+      for _, lang in ipairs({ "pl", "en" }) do checkList(r[lang], "route " .. key .. "." .. lang, 3, 5, 240, true) end
+      if type(r.pl) == "table" and type(r.en) == "table" and #r.pl ~= #r.en then
+        err("route " .. key .. ": pl and en have a different number of steps")
       end
     end
   end

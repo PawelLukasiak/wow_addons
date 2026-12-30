@@ -166,8 +166,8 @@ end
 
 local noMap = map:CreateFontString(nil, "OVERLAY")
 noMap:SetFontObject(RC.fonts.small)
-noMap:SetPoint("LEFT", map, "LEFT", 6, 0)
-noMap:SetPoint("RIGHT", map, "RIGHT", -6, 0)
+noMap:SetPoint("TOPLEFT", map, "TOPLEFT", 6, -5)
+noMap:SetPoint("TOPRIGHT", map, "TOPRIGHT", -6, -5)
 noMap:SetTextColor(0.7, 0.7, 0.7)
 
 -- markers, names and the arrow sit above the tiles, clipped to the map area as well
@@ -185,13 +185,31 @@ arrow:SetWidth(24)
 arrow:SetHeight(24)
 arrow:Hide()
 
+-- route buttons: post the way through the instance on /p
+local function routeButton(lang, text)
+  local b = smallButton(map, text, 58)
+  b:SetHeight(16)
+  b:SetFrameLevel(map:GetFrameLevel() + 6) -- above the markers
+  local shade = b:CreateTexture(nil, "BORDER")
+  shade:SetAllPoints()
+  shade:SetTexture(0, 0, 0, 0.6)
+  b:SetScript("OnClick", function() RC:SendRoute(lang) end)
+  RC:SetTooltip(b, function() return L["ROUTE_" .. lang:upper()] end, function() return L.TIP_ROUTE end)
+  return b
+end
+local routePL = routeButton("pl", "Droga PL")
+routePL:SetPoint("BOTTOMLEFT", map, "BOTTOMLEFT", 3, 3)
+local routeEN = routeButton("en", "Route EN")
+routeEN:SetPoint("LEFT", routePL, "RIGHT", 3, 0)
+M.routeButtons = { pl = routePL, en = routeEN }
+
 -- object pools
 local dots, bossMarks, pinMarks = {}, {}, {}
 local pathDots, layoutTexts, nodeMarks = {}, {}, {}
 
 local schematicNote = map:CreateFontString(nil, "OVERLAY")
 schematicNote:SetFontObject(RC.fonts.tiny)
-schematicNote:SetPoint("BOTTOMRIGHT", map, "BOTTOMRIGHT", -3, 3)
+schematicNote:SetPoint("TOPRIGHT", map, "TOPRIGHT", -3, -3)
 schematicNote:SetTextColor(0.6, 0.55, 0.45)
 schematicNote:Hide()
 
@@ -284,7 +302,7 @@ function RC:LayoutMap()
   local db = RaidCompassDB.map
   local w = math.max(180, math.min(700, db.width or 280))
   local h = math.floor(w * MAP_H / MAP_W + 0.5)
-  if not M.mapKey then h = 40 -- no map: just a slim strip with a note, tips stay below
+  if not M.mapKey then h = 60 -- no map: just a slim strip with a note and the route buttons, tips stay below
   elseif rotatingMode() then h = w end
   map:SetWidth(w)
   map:SetHeight(h)
@@ -854,6 +872,8 @@ function RC:OpenMapMenu(x, y)
   menu[#menu + 1] = { text = S(L.MENU_CLEAR_PINS), notCheckable = true,
     func = function() RC:ClearPins(M.mapKey) end }
   menu[#menu + 1] = { text = S(L.MENU_SHARE), notCheckable = true, func = function() RC:ShareMap() end }
+  menu[#menu + 1] = { text = S(L.ROUTE_PL), notCheckable = true, func = function() RC:SendRoute("pl") end }
+  menu[#menu + 1] = { text = S(L.ROUTE_EN), notCheckable = true, func = function() RC:SendRoute("en") end }
   menu[#menu + 1] = { text = S(L.MENU_LOCK), checked = db.locked, keepShownOnClick = 1,
     func = function() db.locked = not db.locked end }
   menu[#menu + 1] = { text = S(L.MENU_SHOW_RAID), checked = db.showRaid, keepShownOnClick = 1,

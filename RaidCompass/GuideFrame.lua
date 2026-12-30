@@ -335,6 +335,11 @@ local function buildContent(tab)
     t[#t + 1] = "|cffffffff" .. it.name .. "|r" ..
       (inst.level and ("  " .. GREY .. string.format(L.LEVEL_FMT, inst.level) .. "|r") or "")
     paragraph(t, it.info)
+    local route = RC.routes[inst.key]
+    if route then
+      heading(t, L.ROUTE)
+      bullets(t, route[RC:Lang()] or route.en)
+    end
     heading(t, L.LEADER_TIPS)
     bullets(t, it.tips)
     heading(t, L.TRIVIA)
@@ -462,6 +467,11 @@ local bChannel = tool("CHANNEL", 130, function(_, btn)
   RC:UpdateToolButtons()
 end, "TIP_CHANNEL")
 bChannel:SetPoint("LEFT", bFact, "RIGHT", 4, 0)
+
+local bRoutePL = tool("ROUTE_PL", 68, function() RC:SendRoute("pl") end, "TIP_ROUTE")
+bRoutePL:SetPoint("LEFT", bChannel, "RIGHT", 4, 0)
+local bRouteEN = tool("ROUTE_EN", 68, function() RC:SendRoute("en") end, "TIP_ROUTE")
+bRouteEN:SetPoint("LEFT", bRoutePL, "RIGHT", 4, 0)
 
 local bPull = tool("PULL", 92, function(_, btn)
   if btn == "RightButton" then RC:CancelPull() else RC:StartPull(RaidCompassDB.pullTime) end
