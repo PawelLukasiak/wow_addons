@@ -305,6 +305,7 @@ function RC:LayoutMap()
   local h = math.floor(w * MAP_H / MAP_W + 0.5)
   if not M.mapKey then h = 60 -- no map: just a slim strip with a note and the route buttons, tips stay below
   elseif rotatingMode() then h = w end
+  view.square = M.mapKey ~= nil and h == w
   map:SetWidth(w)
   map:SetHeight(h)
   canvas:SetWidth(w)
@@ -498,7 +499,7 @@ local function layoutTiles()
   local vx, vy, vw, vh, scale = view.vx, view.vy, view.vw, view.vh, view.scale
   for i = 1, 12 do
     local t = tiles[i]
-    if M.mapKey then
+    if M.mapKey and not M.layout then -- a schematic has no tiles, they still hold the previous map
       local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
       local tx, ty = col * TILE, row * TILE
       local x0, x1 = math.max(tx, vx), math.min(tx + TILE, vx + vw, MAP_W)
@@ -524,9 +525,8 @@ end
 local function updateView(px, py)
   local zoom = M.zoom or 1
   local rotating = rotatingMode()
-  if rotating ~= view.rotating and M.mapKey then
+  if rotating ~= view.square and M.mapKey then
     -- square window while rotating: re-layout the frame first
-    view.rotating = rotating
     RC:LayoutMap()
   end
   local rot = rotating and RC:MapRotation() or 0
@@ -923,15 +923,16 @@ function RC:UpdateMapTips()
   if boss then
     local bt = self:T(boss)
     local mode = db.tipMode or "keys"
+    local way = self:BossRoute(boss)
     if mode == "keys" then
-      local way = self:BossRoute(boss)
-      local lines = { way and routeText(table.concat(way, " ")) }
+      local lines = {}
       for _, s in ipairs(bt.keys) do lines[#lines + 1] = "\226\128\162 " .. s end
       text = table.concat(lines, "\n")
     else
       local label = ({ tank = L.TANK, heal = L.HEAL, dps = L.DPS, lead = L.LEAD })[mode]
       text = "|cffffd100" .. label .. ":|r " .. (bt[mode] or ("|cff9d9d9d" .. L.NO_ROLE_NOTES .. "|r"))
     end
+    if way then text = routeText(table.concat(way, " ")) .. "\n" .. text end
   elseif inst then
     local it = self:T(inst)
     local route = self.routes[inst.key]

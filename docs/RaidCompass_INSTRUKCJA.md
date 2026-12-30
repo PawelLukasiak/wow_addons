@@ -114,7 +114,7 @@ przewodnika, w menu pod prawym klikiem i jako komendy `/rc route pl` oraz `/rc r
 - Bez drużyny drogę widzisz tylko Ty. Tę samą drogę wyślesz ponownie po 10 sekundach.
 - Treść przeczytasz wcześniej w przewodniku, w przeglądzie instancji.
 - Od wersji 1.5.0 trasa prowadzi krok po kroku: którym korytarzem iść, po czym poznać drogę i którego bossa tam zabić.
-- Po wybraniu bossa jego **Dojście** widać w przewodniku (zakładka z taktyką) i pod mapką (tryb „K”).
+- Po wybraniu bossa jego **Dojście** widać w przewodniku (zakładka z taktyką) i pod mapką.
 
 **Znaczniki bossów** zapisują się same. Addon zapamiętuje Twoją pozycję, gdy zaczynasz walkę
 z bossem, i poprawia ją po zabiciu. Przy pierwszym wejściu do raidu mapa jest więc pusta i

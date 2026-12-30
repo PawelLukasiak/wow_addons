@@ -610,6 +610,31 @@ RC:UpdateMapTips()
 local wayShown = (RC.mapFrame.tipsText:GetText() or ""):find(RC:BossRoute(RC:SelectedBoss())[1], 1, true)
 check(wayShown, "the way to the selected boss is under the map")
 
+print("== Dalaran map left under a schematic")
+state.inInstance = false; state.zone = "Dalaran"; state.mapFile = "Dalaran"; state.level = 1; state.playerPos = { 0.5, 0.5 }
+fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
+RC:RefreshMapTextures(true) RC:UpdateMapPositions()
+local function tilesShown()
+  local n = 0
+  for _, tile in ipairs(RC.mapFrame.debug.tiles) do if tile:IsShown() then n = n + 1 end end
+  return n
+end
+check(tilesShown() > 0, "Dalaran map is drawn in Dalaran")
+state.inInstance = true; state.instType = "party"; state.zone = "Hellfire Ramparts"; state.level = 0; state.playerPos = { 0, 0 }
+fire("PLAYER_ENTERING_WORLD") fire("ZONE_CHANGED_NEW_AREA") advance(3)
+RC:UpdateMapPositions()
+check(RC.mapFrame.mapKey == "layout:RAMPS", "schematic of Hellfire Ramparts")
+check(tilesShown() == 0, "no city map under the schematic")
+check(RC.mapFrame.map:GetHeight() == RC.mapFrame.map:GetWidth(), "square window while rotating")
+local entryName = RaidCompassCharDB.entry.name
+RaidCompassCharDB.entry.name = nil RC:LayoutMap() -- laid out before the entrance was saved
+RaidCompassCharDB.entry.name = entryName RC:UpdateMapPositions()
+check(RC.mapFrame.map:GetHeight() == RC.mapFrame.map:GetWidth(), "window turns square once the entrance is known")
+RaidCompassDB.map.tipMode = "heal"
+RC:Select("RAMPS", RC.instByKey.RAMPS.bosses[1].key, "user") RC:UpdateMapTips()
+check(RC.mapFrame.tipsText:GetText():find(RC:BossRoute(RC:SelectedBoss())[1], 1, true), "the way is shown in the role modes too")
+RaidCompassDB.map.tipMode = "keys"
+
 print("== route on /p")
 state.raid = {}; state.party = 4
 state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0; state.playerPos = { 0, 0 }
@@ -647,7 +672,7 @@ end
 check(true, "routes of all instances sent, one chat line per step")
 RaidCompassDB.channel = "AUTO"; state.party = 0
 
-check(RC.version == "1.5.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
+check(RC.version == "1.5.1", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)
