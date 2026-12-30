@@ -34,8 +34,16 @@ wow_addons/
 ```bash
 lua tools/validate.lua      # dane raidów: 0 errors
 lua tools/test_addon.lua    # ALL TESTS PASSED
-./deploy.sh                 # kopia do /Users/Pawel/Projects/wow/Interface/AddOns
+./deploy.sh                 # kopia do gry w launcherze i do folderu gry
 ```
+
+`deploy.sh` kopiuje addony w dwa miejsca i sprawdza, czy kopie są identyczne z repo:
+1. gra w launcherze: `~/Applications/WoW.app/Contents/Resources/games/<GAME>/Interface/AddOns` (`GAME` z `launcher.conf`).
+   To z niej launcher uruchamia grę, więc nie trzeba w nim nic ładować ręcznie;
+2. folder gry `/Users/Pawel/Projects/wow/Interface/AddOns`.
+
+Inne ścieżki: `WOW_APP=... WOW_DIR=... ./deploy.sh`. Na końcu skrypt pisze, czy wystarczy `/reload`, czy trzeba
+uruchomić grę od nowa.
 
 W grze: `/reload` po zmianie istniejących plików, restart gry po dodaniu nowego pliku do `.toc`.
 Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.

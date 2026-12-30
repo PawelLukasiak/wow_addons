@@ -12,7 +12,8 @@ od Ragefire Chasm do Icecrown Citadel, więc przydaje się przez całe levelowan
    ```bash
    ./deploy.sh RaidCompass
    ```
-   Skrypt najpierw sprawdza dane, a potem kopiuje addon do `/Users/Pawel/Projects/wow/Interface/AddOns/RaidCompass`.
+   Skrypt najpierw sprawdza dane, a potem kopiuje addon do gry w launcherze (`WoW.app`) i do folderu
+   `/Users/Pawel/Projects/wow`. W launcherze nie trzeba nic ładować ręcznie.
 2. W grze, na ekranie wyboru postaci, kliknij **AddOns** i sprawdź, czy RaidCompass jest włączony.
    Jeśli addon jest oznaczony jako „Out of date”, zaznacz „Load out of date AddOns”.
 3. Po zalogowaniu na czacie pojawi się komunikat `RaidCompass: v1.0.0 załadowany...`.

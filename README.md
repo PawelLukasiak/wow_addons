@@ -7,7 +7,8 @@ Addony do World of Warcraft 3.3.5a (WotLK). Repo jest źródłem; do gry kopiuje
 ./deploy.sh RaidCompass  # jeden addon
 ```
 
-Domyślny folder gry: `/Users/Pawel/Projects/wow` (inny: `WOW_DIR=/ścieżka ./deploy.sh`).
+Skrypt kopiuje addony do gry w launcherze (`~/Applications/WoW.app`, inny: `WOW_APP=...`) i do folderu
+`/Users/Pawel/Projects/wow` (inny: `WOW_DIR=...`). W launcherze nie trzeba nic ładować ręcznie.
 
 ## RaidCompass
 
