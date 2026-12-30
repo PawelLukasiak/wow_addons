@@ -155,14 +155,19 @@ for _, key in ipairs(layoutOrder) do
     local hasEntrance = false
     for _, n in pairs(lay.nodes) do if n.kind == "entrance" then hasEntrance = true end end
     if not hasEntrance then err(p .. ": no entrance node") end
-    for i, path in ipairs(lay.paths or {}) do
-      if type(path) ~= "table" or #path < 2 then err(p .. ".paths[" .. i .. "] needs 2+ node ids") else
-        for _, id in ipairs(path) do
-          if not lay.nodes[id] then err(p .. ".paths[" .. i .. "]: unknown node " .. tostring(id)) end
+    for _, f in ipairs({ "facing", "radius", "dot" }) do
+      if type(lay[f]) ~= "number" then err(p .. "." .. f .. " must be a number") end
+    end
+    local function line(name, list, min)
+      if type(list) ~= "table" or #list < min or #list % 2 ~= 0 then err(p .. "." .. name .. " needs x,y pairs") return end
+      for i = 1, #list, 2 do
+        if list[i] < -5 or list[i] > 1007 or list[i + 1] < -5 or list[i + 1] > 673 then
+          err(p .. "." .. name .. ": point outside the 1002x668 canvas") return
         end
       end
     end
-    if not lay.paths or #lay.paths == 0 then err(p .. ".paths missing") end
+    line("floor", lay.floor, 20)
+    for _, b in ipairs(inst.bosses) do line("route." .. b.key, (lay.route or {})[b.key], 4) end
     for i, l in ipairs(lay.labels or {}) do
       if not coord(l.x) or not coord(l.y) or type(l.en) ~= "string" or type(l.pl) ~= "string" then
         err(p .. ".labels[" .. i .. "] needs x, y (0..1), en, pl")

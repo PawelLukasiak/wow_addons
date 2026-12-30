@@ -205,7 +205,7 @@ M.routeButtons = { pl = routePL, en = routeEN }
 
 -- object pools
 local dots, bossMarks, pinMarks = {}, {}, {}
-local pathDots, layoutTexts, nodeMarks = {}, {}, {}
+local floorDots, pathDots, layoutTexts, nodeMarks = {}, {}, {}, {}
 
 local schematicNote = map:CreateFontString(nil, "OVERLAY")
 schematicNote:SetFontObject(RC.fonts.tiny)
@@ -287,7 +287,6 @@ grip:SetScript("OnMouseUp", function() M.sizing = nil end)
 -- layout
 ---------------------------------------------------------------------------
 local view = { vx = 0, vy = 0, vw = MAP_W, vh = MAP_H, scale = 1, rot = 0, c = 1, s = 0, rotating = false }
-local DIAG = math.sqrt(MAP_W * MAP_W + MAP_H * MAP_H)
 
 -- rotating map: only our hand-made schematics (old instances without a player position);
 -- square window, the whole schematic fits in it at any angle
@@ -409,39 +408,76 @@ local function layoutText(i)
   return t
 end
 
+local function floorDot(i)
+  local d = floorDots[i]
+  if not d then
+    d = canvas:CreateTexture(nil, "BORDER")
+    d:SetTexture(MEDIA .. "floor")
+    d:SetVertexColor(0.42, 0.33, 0.21)
+    floorDots[i] = d
+  end
+  return d
+end
+
+local function pathDot(i)
+  local d = pathDots[i]
+  if not d then
+    d = canvas:CreateTexture(nil, "ARTWORK")
+    d:SetTexture(MEDIA .. "floor")
+    pathDots[i] = d
+  end
+  return d
+end
+
 drawLayout = function()
   local lay = M.layout
-  local nd, nt, nm = 0, 0, 0
+  local nf, nd, nt, nm = 0, 0, 0, 0
   if lay then
-    local step = 6
-    for _, path in ipairs(lay.paths or {}) do
-      for i = 1, #path - 1 do
-        local a, b = lay.nodes[path[i]], lay.nodes[path[i + 1]]
-        if a and b then
-          local ax, ay = rawPixel(a.x, a.y)
-          local bx, by = rawPixel(b.x, b.y)
-          local len = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
-          local n = math.max(1, math.floor(len / step))
-          for k = 0, n do
-            local px, py = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
-            if inside(px, py) then
-              nd = nd + 1
-              local d = pathDots[nd]
-              if not d then
-                d = canvas:CreateTexture(nil, "ARTWORK")
-                d:SetTexture(MEDIA .. "dot")
-                d:SetWidth(4)
-                d:SetHeight(4)
-                d:SetVertexColor(0.85, 0.72, 0.45, 0.9)
-                pathDots[nd] = d
-              end
-              d:ClearAllPoints()
-              d:SetPoint("CENTER", map, "TOPLEFT", px, -py)
-              d:Show()
-            end
+    -- corridors and rooms: overlapping discs, they look the same at any angle
+    local size = lay.dot * 2 * view.scale
+    local w, h = map:GetWidth() + size, map:GetHeight() + size
+    for i = 1, #lay.floor, 2 do
+      local px, py = rawPixel(lay.floor[i] / MAP_W, lay.floor[i + 1] / MAP_H)
+      if px > -size and py > -size and px < w and py < h then
+        nf = nf + 1
+        local d = floorDot(nf)
+        d:SetWidth(size)
+        d:SetHeight(size)
+        d:ClearAllPoints()
+        d:SetPoint("CENTER", map, "TOPLEFT", px, -py)
+        d:Show()
+      end
+    end
+    -- the way from boss to boss; the part leading to the selected boss is brighter
+    local taken, step = {}, 6
+    local function leg(line, bright)
+      for i = 1, #line - 3, 2 do
+        local ax, ay = rawPixel(line[i] / MAP_W, line[i + 1] / MAP_H)
+        local bx, by = rawPixel(line[i + 2] / MAP_W, line[i + 3] / MAP_H)
+        local n = math.max(1, math.floor(math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2) / step + 0.5))
+        for k = 0, n do
+          local px, py = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+          local cell = math.floor(px / 4) * 4096 + math.floor(py / 4)
+          if not taken[cell] and inside(px, py) then
+            taken[cell] = true
+            nd = nd + 1
+            local d = pathDot(nd)
+            local dot = bright and 5 or 3
+            d:SetWidth(dot)
+            d:SetHeight(dot)
+            if bright then d:SetVertexColor(1, 0.85, 0.2) else d:SetVertexColor(0.75, 0.62, 0.38) end
+            d:ClearAllPoints()
+            d:SetPoint("CENTER", map, "TOPLEFT", px, -py)
+            d:Show()
           end
         end
       end
+    end
+    local sel = RC:SelectedBoss()
+    local selKey = sel and sel.inst == M.layoutInst and sel.key or nil
+    if selKey then leg(lay.route[selKey], true) end
+    for key, line in pairs(lay.route) do
+      if key ~= selKey then leg(line, false) end
     end
     local lang = RC:Lang()
     for _, node in pairs(lay.nodes) do
@@ -490,6 +526,7 @@ drawLayout = function()
       end
     end
   end
+  for i = nf + 1, #floorDots do floorDots[i]:Hide() end
   for i = nd + 1, #pathDots do pathDots[i]:Hide() end
   for i = nt + 1, #layoutTexts do layoutTexts[i]:Hide() end
   for i = nm + 1, #nodeMarks do nodeMarks[i]:Hide() end
@@ -535,7 +572,7 @@ local function updateView(px, py)
   local vx, vy, vw, vh, scale
   if rotating then
     -- the map turns around the window centre (= the player when zoomed in)
-    scale = map:GetWidth() * zoom / DIAG
+    scale = map:GetWidth() * zoom / (2 * M.layout.radius)
     vw, vh = map:GetWidth() / scale, map:GetHeight() / scale
     vx, vy = cx - vw / 2, cy - vh / 2
   else
@@ -1040,7 +1077,7 @@ RC:On("LANG_CHANGED", function() RC:UpdateMapTips() end)
 RC:On("KILLS_CHANGED", function() RC:UpdateMapTitle() end)
 RC:On("MAPDATA_CHANGED", function() RC:UpdateMapPositions() end)
 RC:On("OPTIONS_CHANGED", function() RC:UpdateMapTips() end)
-M.debug = { tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view }
+M.debug = { tiles = tiles, rawPixel = rawPixel, cursorToMap = cursorToMap, view = view, floor = floorDots, path = pathDots }
 
 RC:On("INSTANCE_CHANGED", function() RC:RefreshMapTextures(true) end)
 RC:On("ENTRY_FACING_CHANGED", function() view.dirty = true RC:UpdateMapPositions() end)

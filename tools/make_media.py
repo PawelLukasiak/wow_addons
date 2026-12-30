@@ -32,6 +32,12 @@ def ring(x, y, s):
         return 255, 255, 255, clamp(a * 255)
     return 0, 0, 0, 0
 
+def floor(x, y, s):  # plain disc: overlapping ones merge into corridors
+    c = s / 2
+    d = math.hypot(x - c, y - c) / c
+    return 255, 255, 255, clamp((1.0 - d) / 0.08 * 255)
+
 write_tga('RaidCompass/Media/dot.tga', 32, dot)
+write_tga('RaidCompass/Media/floor.tga', 32, floor)
 write_tga('RaidCompass/Media/ring.tga', 64, ring)
 print('ok')

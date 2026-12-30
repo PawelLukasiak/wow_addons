@@ -145,6 +145,7 @@ function RC:SetEntryFacing(force)
   local entry = RaidCompassCharDB.entry
   entry.facing = facing
   entry.name = IsInInstance() and GetRealZoneText() or nil
+  entry.manual = force or nil -- a zero set by hand wins over the known direction of the entrance
   if force then self:Print(self.L.ROTATE_ZERO_SET) end
   self:Fire("ENTRY_FACING_CHANGED")
   return true
@@ -168,8 +169,12 @@ function RC:MapRotation()
   if not RaidCompassDB.map.rotate then return 0 end
   local entry = RaidCompassCharDB.entry
   local facing = GetPlayerFacing and GetPlayerFacing()
-  if not facing or not entry.facing then return 0 end
-  return facing - entry.facing
+  if not facing then return 0 end
+  -- schematics know which way the entrance faces, so they are right even after /reload or a late zero
+  local lay = self.mapFrame and self.mapFrame.layout
+  local zero = not entry.manual and lay and lay.facing or entry.facing
+  if not zero then return 0 end
+  return facing - zero
 end
 
 -- checked a moment after the loading screen, when zone name and facing are settled

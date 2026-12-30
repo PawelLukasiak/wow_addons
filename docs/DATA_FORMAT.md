@@ -56,31 +56,23 @@ Walidacja: `lua tools/validate.lua` (sprawdza składnię i wymagane pola), albo 
 
 ## Schematy map (instancje bez mapy w kliencie)
 
-Klient 3.3.5a nie ma map lochów i raidów z Classic i TBC. Dla nich addon rysuje własny,
-przybliżony schemat. Schematy są w `RaidCompass/Layouts/*.lua` (ładowane po plikach `Data`):
+Klient 3.3.5a nie ma map lochów i raidów z Classic i TBC. Dla nich addon rysuje własny schemat z pliku
+`RaidCompass/Layouts/Schematics.lua`. **Plik jest generowany, nie edytuj go ręcznie.** Tworzy go
+`tools/schematics/build.sh` z danych serwera AzerothCore 3.3.5a (pozycje mobów, bossów, trasy patroli, drzwi, wejścia).
 
 ```lua
-local RC = RaidCompass
-RC:RegisterLayout("ZF", {          -- klucz instancji z Data
-  -- współrzędne 0..1 w prostokącie 3:2 (x w prawo, y w dół), trzymaj się zakresu 0.05-0.95
-  nodes = {
-    entrance = { x = 0.10, y = 0.85, kind = "entrance" },   -- wymagane: co najmniej jedno wejście
-    j1       = { x = 0.30, y = 0.70 },                       -- punkt drogi (niewidoczny)
-    antusul  = { x = 0.20, y = 0.30, boss = "antusul" },     -- każdy boss instancji dokładnie raz
-    up       = { x = 0.60, y = 0.40, kind = "stairs", en = "Stairs up", pl = "Schody w górę" },
-  },
-  paths = {                        -- łamane z id węzłów, rysowane jako kropkowane korytarze
-    { "entrance", "j1", "antusul" },
-    { "j1", "up" },
-  },
-  labels = {                       -- opcjonalne nazwy obszarów
-    { x = 0.5, y = 0.1, en = "Basilisk hill", pl = "Wzgórze bazyliszków" },
-  },
+RC:RegisterLayout("ZF", {
+  facing = 6.090,   -- w którą stronę patrzy gracz po wejściu (radiany), ta strona jest na górze schematu
+  radius = 340,     -- promień koła, w którym mieści się schemat (okno przy obracaniu)
+  dot = 16.0,       -- promień kółek podłogi
+  nodes = { entrance = { x = 0.7, y = 0.9, kind = "entrance" }, theka = { x = 0.6, y = 0.2, boss = "theka" } }, -- 0..1
+  route = { theka = { x, y, x, y, ... } },   -- odcinek drogi do danego bossa, piksele płótna 1002x668
+  floor = { x, y, ... },                     -- środki kółek, z których składają się korytarze i sale
 })
 ```
 
-`kind`: `entrance`, `portal`, `stairs`. Etykiety węzłów (`en`/`pl`) są opcjonalne, ale muszą być obie.
-Walidacja: `lua tools/validate.lua Layouts/Plik.lua`.
+Poprawki: `tools/schematics/fix.json` (`link` łączy dwa miejsca, `cut` przecina fałszywe przejście, współrzędne świata gry),
+pozycje bossów przyzywanych przez skrypt: `FIX` w `gen.py`. Podgląd PNG: `tools/schematics/build.sh preview`.
 
 ## Drogi po instancjach
 

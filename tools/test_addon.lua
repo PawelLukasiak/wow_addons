@@ -488,11 +488,11 @@ fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.mapFrame.mapKey == "Dalaran:1", "city map outside")
 -- teleported: zone is the instance, but the client still reports the city map and no position
 state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.playerPos = { 0, 0 }
-state.facing = 1.0
+state.facing = RC.layouts.ZF.facing
 fire("PLAYER_ENTERING_WORLD") advance(1.5)
 check(RC.mapFrame.mapKey == "layout:ZF", "stale city map ignored, schematic shown (" .. tostring(RC.mapFrame.mapKey) .. ")")
 check(RC:CurrentMapKey() == "layout:ZF", "pins use the schematic, not the city")
-state.facing = 1.0 + 0.8
+state.facing = RC.layouts.ZF.facing + 0.8
 RC:UpdateMapPositions()
 check(math.abs(RC.mapFrame.debug.view.rot - 0.8) < 1e-9, "schematic rotates after a teleport")
 -- a real instance map with a floor that gives no position is still kept
@@ -507,15 +507,16 @@ local function shownCount(list) local n = 0 for _, t in ipairs(list) do if t._sh
 state.inInstance = false; state.zone = "Dalaran"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0
-state.facing = 0.5
+local zero = RC.layouts.ZF.facing -- direction a player faces when entering
+state.facing = zero
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(RC.mapFrame.mapKey == "layout:ZF", "Zul'Farrak schematic shown")
-check(math.abs((RaidCompassCharDB.entry.facing or -1) - 0.5) < 1e-9, "entering an instance stores the facing as zero")
+check(math.abs((RaidCompassCharDB.entry.facing or -1) - zero) < 1e-9, "entering an instance stores the facing as zero")
 check(RaidCompassCharDB.entry.name == "Zul'Farrak", "zero is tied to the instance")
 RC:UpdateMapPositions()
 check(math.abs(dbg.view.rot) < 1e-9, "no rotation right after entering")
 check(RC.mapFrame.map:GetHeight() == RC.mapFrame.map:GetWidth(), "rotating schematic uses a square window")
-state.facing = 0.5 + math.pi / 2
+state.facing = zero + math.pi / 2
 RC:UpdateMapPositions()
 check(math.abs(dbg.view.rot - math.pi / 2) < 1e-9, "turning 90 degrees rotates the schematic 90 degrees")
 local w = RC.mapFrame.map:GetWidth()
@@ -533,15 +534,25 @@ check(true, "rotated schematic survives zoom and turning")
 RC.lastInstanceName = nil
 state.facing = 2.5
 fire("PLAYER_ENTERING_WORLD") advance(1.5)
-check(math.abs(RaidCompassCharDB.entry.facing - 0.5) < 1e-9, "reload in the same instance keeps the zero")
+check(math.abs(RaidCompassCharDB.entry.facing - zero) < 1e-9, "reload in the same instance keeps the zero")
 state.inInstance = false; state.zone = "Tanaris"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 state.inInstance = true; state.zone = "Zul'Farrak"; state.facing = 3
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 check(math.abs(RaidCompassCharDB.entry.facing - 3) < 1e-9, "re-entering sets a new zero")
+RC:UpdateMapPositions()
+check(math.abs(dbg.view.rot - (3 - zero)) < 1e-9, "schematic uses the real direction of the entrance, not a late zero")
+check(shownCount(dbg.floor) > 50 and shownCount(dbg.path) > 20, "corridors and the way are drawn")
+local function brightDots() local n = 0 for _, d in ipairs(dbg.path) do if d._shown and d:GetWidth() == 5 then n = n + 1 end end return n end
+RC:Select("ZF", nil, "user") RC:UpdateMapPositions()
+check(brightDots() == 0, "no leg is highlighted without a boss")
+RC:Select("ZF", "ukorz", "user") RC:UpdateMapPositions()
+check(brightDots() > 3, "the way to the selected boss is highlighted")
 state.facing = 4
 SlashCmdList["RAIDCOMPASS"]("north")
 check(math.abs(RaidCompassCharDB.entry.facing - 4) < 1e-9, "/rc north takes the current facing as zero")
+RC:UpdateMapPositions()
+check(math.abs(dbg.view.rot) < 1e-9, "a zero set by hand wins")
 -- real in-game maps never rotate
 state.zone = "Utgarde Keep"; state.mapFile = "UtgardeKeep"; state.level = 1
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
@@ -577,16 +588,16 @@ check(RC.mapFrame.mapKey == "layout:ZF", "stale map of another instance ignored"
 -- Scarlet Monastery: another wing of the same zone may be shown, and it rotates
 state.inInstance = false; state.zone = "Tirisfal Glades"; state.mapFile = "Tirisfal"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
-state.inInstance = true; state.zone = "Scarlet Monastery"; state.mapFile = "Tirisfal"; state.facing = 0.2
+state.inInstance = true; state.zone = "Scarlet Monastery"; state.mapFile = "Tirisfal"; state.facing = 0
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 local smKey = RC.mapFrame.mapKey
 check(smKey and smKey:find("^layout:SM"), "Scarlet Monastery schematic (" .. tostring(smKey) .. ")")
 local other = (smKey == "layout:SMLIB") and "SMARM" or "SMLIB"
 RC:Select(other, nil, "user") advance(0.5)
 check(RC.mapFrame.mapKey == "layout:" .. other, "another SM wing can be shown from the guide")
-state.facing = 0.2 + 0.5
+state.facing = RC.layouts[other].facing + 0.5
 RC:UpdateMapPositions()
-check(math.abs(RC.mapFrame.debug.view.rot - 0.5) < 1e-9, "SM wing rotates with the same zero")
+check(math.abs(RC.mapFrame.debug.view.rot - 0.5) < 1e-9, "SM wing rotates around its own entrance direction")
 -- outside instances a schematic picked in the guide never rotates
 state.inInstance = false; state.zone = "Tanaris"; state.mapFile = "Kalimdor"
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
@@ -672,7 +683,7 @@ end
 check(true, "routes of all instances sent, one chat line per step")
 RaidCompassDB.channel = "AUTO"; state.party = 0
 
-check(RC.version == "1.5.1", "version read from the TOC (" .. tostring(RC.version) .. ")")
+check(RC.version == "1.6.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)

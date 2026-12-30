@@ -24,6 +24,7 @@ wow_addons/
 ├── tools/
 │   ├── validate.lua        # walidacja danych raidów
 │   ├── test_addon.lua      # test offline z zaślepkami API WoW 3.3.5
+│   ├── schematics/         # generator schematów z danych AzerothCore
 │   └── make_media.py       # generator tekstur
 ├── docs/                   # instrukcje
 └── deploy.sh               # kopiowanie repo → folder gry
@@ -49,7 +50,7 @@ W grze: `/reload` po zmianie istniejących plików, restart gry po dodaniu noweg
 Pliki w folderze gry są tylko kopią – zmiany rób zawsze w repo.
 
 **Podgląd schematów** (PNG do sprawdzenia wzrokowego):
-`lua tools/dump_layouts.lua | python3 tools/preview_layouts.py /tmp/podglad`
+`tools/schematics/build.sh preview` (obrazki trafiają do `tools/schematics/work/`)
 
 **Wersja:** przy każdej zmianie podbij `## Version` w `.toc` (np. 1.1.0 → 1.1.1, nowe funkcje → 1.2.0).
 Addon czyta ją z `.toc`, pokazuje w tytule przewodnika, w opcjach i w komunikacie po zalogowaniu,

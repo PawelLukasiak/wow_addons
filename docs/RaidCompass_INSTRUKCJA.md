@@ -51,9 +51,11 @@ W lochach addon też sam wybiera instancję i bossa, ale mapy domyślnie nie otw
 „Otwieraj mini mapę w lochach 5-osobowych”).
 
 **Schematy map Classic i TBC.** Klient 3.3.5a nie ma map lochów i raidów z Classic i TBC i nie podaje
-w nich pozycji gracza. Dla tych 55 instancji addon rysuje własny, przybliżony schemat: kropkowane
-korytarze, wejście (zielone kółko), schody i portale (niebieskie i fioletowe), nazwy obszarów oraz
-bossów z numerami i nazwami (zabici na szaro, wybrany ze złotą czaszką). Na schemacie nie ma strzałki
+w nich pozycji gracza. Dla tych 55 instancji addon rysuje własny schemat. Od wersji 1.6.0 powstaje
+on z prawdziwych współrzędnych bossów, mobów i wejść (dane serwera AzerothCore 3.3.5a), więc układ sal i korytarzy
+odpowiada instancji, ale ściany są przybliżone, a piętra rysowane jedno na drugim. Widać na nim korytarze, wejście
+(zielone kółko), bossów z numerami i nazwami (zabici na szaro, wybrany ze złotą czaszką) i kropkowaną drogę.
+**Odcinek do wybranego bossa jest żółty.** Na schemacie nie ma strzałki
 gracza, ale działają pinezki, zoom, kliknięcie bossa i udostępnianie mapy grupie. W środku instancji
 schemat pokazuje tę, w której jesteś. Wyjątek to skrzydła z jedną nazwą strefy (Scarlet Monastery,
 Dire Maul, Blackrock Spire): skrzydło wybierzesz w przewodniku. Poza instancją schemat pokazuje
@@ -96,13 +98,13 @@ instancję wybraną w przewodniku. Pozycję bossa poprawisz prawym klikiem („u
 | Prawy klik | menu (pozycja bossa, ikona pinezki, udostępnij mapę, blokada, zoom, pomoc) |
 | Uchwyt w prawym dolnym rogu | zmiana rozmiaru |
 
-**Obracanie schematu** (od wersji 1.3.1, domyślnie włączone). Dotyczy tylko ręcznie narysowanych
+**Obracanie schematu** (od wersji 1.3.1, domyślnie włączone). Dotyczy tylko
 schematów starych instancji (Classic i TBC), w których klient nie podaje pozycji gracza. Zwykłe mapy
 z gry (np. WotLK) się nie obracają.
 - Kierunek, w którym patrzy postać przy wejściu do instancji, to **kierunek zero**: schemat wygląda wtedy normalnie.
 - Gdy postać się obraca, schemat obraca się razem z nią.
 - Przy obracaniu okno jest kwadratowe, żeby cały schemat mieścił się pod każdym kątem.
-- Zero ustawia się na nowo za każdym wejściem do instancji. `/reload` w tej samej instancji go nie zmienia.
+- Kierunek wejścia jest zapisany w schemacie, więc `/reload` ani obrót przy wchodzeniu niczego nie psują.
 - Zero ustawisz też ręcznie: menu pod prawym klikiem → „Ustaw obecny kierunek jako zero” albo `/rc north`.
 - Wyłączysz obracanie w menu pod prawym klikiem albo w opcjach.
 

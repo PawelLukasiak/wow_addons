@@ -19,7 +19,7 @@ Pomocnik lidera raidów i lochów, PL/EN. Obejmuje **wszystkie instancje WoW 3.3
 
 **Mini mapa** (`/rc map`, prawy klik na przycisku przy minimapie)
 - mapa instancji z piętrami, strzałka gracza, kropki raidu w kolorach klas
-- własne schematy 55 instancji Classic i TBC, które w kliencie 3.3.5a nie mają map
+- schematy 55 instancji Classic i TBC, które w kliencie 3.3.5a nie mają map, narysowane z prawdziwych współrzędnych (AzerothCore)
 - znaczniki bossów: pozycja zapisuje się sama przy walce/zabiciu, można ją też ustawić ręcznie (prawy klik)
 - pinezki z notatką (Shift+klik, Ctrl+klik usuwa), ikony raidowe, udostępnianie mapy raidowi
 - schematy starych instancji obracają się razem z postacią: kierunek przy wejściu to zero (`/rc north` ustawia je ręcznie)
