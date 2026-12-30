@@ -85,5 +85,9 @@ Walidacja: `lua tools/validate.lua Layouts/Plik.lua`.
 ## Drogi po instancjach
 
 `RaidCompass/Routes.lua`: `R("KLUCZ", { kroki po polsku }, { kroki po angielsku })`. Każda instancja musi mieć
-drogę w obu językach, 3–5 kroków i tyle samo w PL i EN. Jeden krok to jedna linia czatu: maksymalnie 240 bajtów
+drogę w obu językach, 3–10 kroków i tyle samo w PL i EN. Jeden krok to jedna linia czatu: maksymalnie 240 bajtów
 (polskie litery liczą się podwójnie), bez `|` i nowych linii. Sprawdza to `lua tools/validate.lua`.
+
+Każdy boss musi być nazwany w którymś angielskim kroku, bo po tej nazwie addon znajduje „Dojście” do bossa
+(`RC:BossRoute`). Pilnuje tego `lua tools/test_addon.lua`.
+Gdy nazwa pada wcześniej niż właściwy krok, wskaż go czwartym argumentem: `R("DMW", {...}, {...}, { immolthar = 6 })`.

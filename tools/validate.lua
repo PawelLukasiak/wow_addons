@@ -181,9 +181,14 @@ if not (arg and #arg > 0) then
   for key in pairs(byKey) do
     local r = RaidCompass.routes[key]
     if not r then err("route " .. key .. " missing") else
-      for _, lang in ipairs({ "pl", "en" }) do checkList(r[lang], "route " .. key .. "." .. lang, 3, 5, 240, true) end
+      for _, lang in ipairs({ "pl", "en" }) do checkList(r[lang], "route " .. key .. "." .. lang, 3, 10, 240, true) end
       if type(r.pl) == "table" and type(r.en) == "table" and #r.pl ~= #r.en then
         err("route " .. key .. ": pl and en have a different number of steps")
+      end
+      for boss, step in pairs(r.at or {}) do
+        local known = false
+        for _, b in ipairs(byKey[key].bosses or {}) do if b.key == boss then known = true end end
+        if not known or not r.en[step] then err("route " .. key .. ".at." .. tostring(boss) .. ": unknown boss or step") end
       end
     end
   end

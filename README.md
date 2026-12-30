@@ -24,7 +24,8 @@ Pomocnik lidera raidów i lochów, PL/EN. Obejmuje **wszystkie instancje WoW 3.3
 - pinezki z notatką (Shift+klik, Ctrl+klik usuwa), ikony raidowe, udostępnianie mapy raidowi
 - schematy starych instancji obracają się razem z postacią: kierunek przy wejściu to zero (`/rc north` ustawia je ręcznie)
 - zoom kółkiem myszy (podąża za graczem), zmiana rozmiaru uchwytem w rogu
-- przyciski „Droga PL” i „Route EN”: najszybsza droga po każdej z 80 instancji, wysyłana na `/p`
+- przyciski „Droga PL” i „Route EN”: droga krok po kroku po każdej z 80 instancji, wysyłana na `/p`
+- „Dojście” do wybranego bossa w przewodniku i pod mapką
 - pod mapą podpowiedzi: K = kluczowe punkty, T/H/D = tank/heal/dps, L = lider
 - licznik czasu walki i odliczanie pulla w nagłówku
 

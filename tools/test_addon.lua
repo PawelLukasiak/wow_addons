@@ -596,12 +596,26 @@ RC:UpdateMapPositions()
 check(RC.mapFrame.mapKey == "layout:ZF" and RC.mapFrame.debug.view.rot == 0, "schematic outside an instance stays upright")
 state.playerPos = { 0.4, 0.5 }
 
+print("== way to a boss")
+RaidCompassDB.lang = "pl"
+for _, inst in ipairs(RC.instances) do
+  for _, b in ipairs(inst.bosses) do
+    local way = RC:BossRoute(b)
+    if not way or #way == 0 then check(false, "way to " .. inst.key .. "/" .. b.key) end
+  end
+end
+check(RC:FindRouteStep(RC.instByKey.DMW, RC.instByKey.DMW.bossByKey.immolthar) == 6, "a fixed step wins over the first mention")
+RC:Select("ZF", RC.instByKey.ZF.bosses[1].key, "user") advance(0.5)
+RC:UpdateMapTips()
+local wayShown = (RC.mapFrame.tipsText:GetText() or ""):find(RC:BossRoute(RC:SelectedBoss())[1], 1, true)
+check(wayShown, "the way to the selected boss is under the map")
+
 print("== route on /p")
 state.raid = {}; state.party = 4
 state.inInstance = true; state.instType = "party"; state.zone = "Zul'Farrak"; state.mapFile = "Kalimdor"; state.level = 0; state.playerPos = { 0, 0 }
 fire("ZONE_CHANGED_NEW_AREA") advance(1.5)
 local function routeSent(click)
-  advance(6) sent = {} click() advance(5)
+  advance(6) sent = {} click() advance(6)
   return sent
 end
 RaidCompassDB.channel = "SAY" -- the channel option must not matter
@@ -615,7 +629,7 @@ check(#routeSent(function() buttons.pl:Click() end) == #r, "can be repeated afte
 sent = {} buttons.pl:Click() buttons.pl:Click() advance(5)
 check(#sent == 0, "clicks during the cooldown send nothing")
 r = routeSent(function() RaidCompassDB.lang = "pl" buttons.en:Click() end)
-check(r[1]:find("Route: Zul'Farrak", 1, true) and r[2]:find("Fastest is straight", 1, true), "English button is English in a Polish client")
+check(r[1]:find("Route: Zul'Farrak", 1, true) and r[2]:find(RC.routes.ZF.en[1], 1, true), "English button is English in a Polish client")
 RC:Select("SFK", nil, "user")
 check(RC:RouteInstance().key == "ZF", "inside an instance the route is for that instance")
 state.party = 0
@@ -633,7 +647,7 @@ end
 check(true, "routes of all instances sent, one chat line per step")
 RaidCompassDB.channel = "AUTO"; state.party = 0
 
-check(RC.version == "1.4.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
+check(RC.version == "1.5.0", "version read from the TOC (" .. tostring(RC.version) .. ")")
 
 print(string.format("\n%s (%d failures)", failures == 0 and "ALL TESTS PASSED" or "TESTS FAILED", failures))
 os.exit(failures == 0 and 0 or 1)

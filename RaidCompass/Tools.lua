@@ -63,6 +63,54 @@ function RC:RouteInstance()
   return sel
 end
 
+-- which step names this boss? The full name first, then single words of it that are not titles
+-- and do not belong to another boss of the instance ("Vazruden the Herald" is just Vazruden in a route)
+local TITLES = {}
+for w in ("Lord Lady High King Queen Prince Princess Baron Baroness Captain General Commander Overlord " ..
+  "Warlord Warchief Priest Priestess Master Grand Archmage Ambassador Keeper Blood Dark Guard Council " ..
+  "Instructor Doctor Chief Ancient Stone Black Shadow Hunter Fire Iron"):gmatch("%a+") do TITLES[w] = true end
+
+local function firstStep(steps, needle)
+  for i, s in ipairs(steps) do
+    if s:find(needle, 1, true) then return i end
+  end
+end
+function RC:FindRouteStep(inst, boss)
+  local route = self.routes[inst.key]
+  if not route then return nil end
+  if route.at and route.at[boss.key] then return route.at[boss.key] end
+  local step = firstStep(route.en, boss.en.name)
+  if step then return step end
+  for word in boss.en.name:gmatch("[%a'%-]+") do
+    if #word >= 4 and not TITLES[word] then
+      local shared = false
+      for _, b in ipairs(inst.bosses) do
+        if b ~= boss and b.en.name:find(word, 1, true) then shared = true end
+      end
+      step = not shared and firstStep(route.en, word)
+      if step then return step end
+    end
+  end
+end
+
+-- the way to a boss: its step and the steps right before it that lead there without another boss
+function RC:BossRoute(boss)
+  local inst = boss.inst
+  local route = self.routes[inst.key]
+  local last = self:FindRouteStep(inst, boss)
+  if not last then return nil end
+  local taken = {}
+  for _, b in ipairs(inst.bosses) do
+    local i = self:FindRouteStep(inst, b)
+    if i then taken[i] = true end
+  end
+  local first = last
+  while first > 1 and not taken[first - 1] do first = first - 1 end
+  local steps, out = route[self:Lang()] or route.en, {}
+  for i = first, last do out[#out + 1] = steps[i] end
+  return out
+end
+
 local ROUTE_COOLDOWN = 10
 local lastRoute = {}
 function RC:SendRoute(lang)

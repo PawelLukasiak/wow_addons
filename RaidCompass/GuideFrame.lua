@@ -338,7 +338,7 @@ local function buildContent(tab)
     local route = RC.routes[inst.key]
     if route then
       heading(t, L.ROUTE)
-      bullets(t, route[RC:Lang()] or route.en)
+      for i, s in ipairs(route[RC:Lang()] or route.en) do t[#t + 1] = GOLD .. i .. ".|r " .. s end
     end
     heading(t, L.LEADER_TIPS)
     bullets(t, it.tips)
@@ -356,6 +356,11 @@ local function buildContent(tab)
   t[#t + 1] = "|cffffffff" .. bt.name .. "|r  " .. GREY .. it.name .. "|r"
 
   if tab == "tactics" then
+    local way = RC:BossRoute(boss)
+    if way then
+      heading(t, L.ROUTE_BOSS)
+      bullets(t, way)
+    end
     heading(t, L.KEYS)
     bullets(t, bt.keys)
     if bt.hard then

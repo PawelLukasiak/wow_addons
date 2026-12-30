@@ -265,6 +265,7 @@ end
 ---------------------------------------------------------------------------
 local tips = M:CreateFontString(nil, "OVERLAY")
 tips:SetFontObject(RC.fonts.small)
+M.tipsText = tips -- for tests
 tips:SetJustifyH("LEFT")
 tips:SetJustifyV("TOP")
 tips:SetPoint("TOPLEFT", map, "BOTTOMLEFT", 2, -4)
@@ -912,6 +913,8 @@ function RC:UpdateMapTitle()
   modeBtn:SetText(MODE_LABEL[RaidCompassDB.map.tipMode or "keys"] or "K")
 end
 
+local function routeText(s) return "|cffffd100" .. L.ROUTE_BOSS .. ":|r " .. s end
+
 function RC:UpdateMapTips()
   local db = RaidCompassDB.map
   local inst = self:SelectedInstance()
@@ -921,7 +924,8 @@ function RC:UpdateMapTips()
     local bt = self:T(boss)
     local mode = db.tipMode or "keys"
     if mode == "keys" then
-      local lines = {}
+      local way = self:BossRoute(boss)
+      local lines = { way and routeText(table.concat(way, " ")) }
       for _, s in ipairs(bt.keys) do lines[#lines + 1] = "\226\128\162 " .. s end
       text = table.concat(lines, "\n")
     else
@@ -930,7 +934,9 @@ function RC:UpdateMapTips()
     end
   elseif inst then
     local it = self:T(inst)
+    local route = self.routes[inst.key]
     local lines = { it.info }
+    if route then table.insert(lines, 1, routeText((route[self:Lang()] or route.en)[1])) end
     for _, s in ipairs(it.tips or {}) do lines[#lines + 1] = "\226\128\162 " .. s end
     text = table.concat(lines, "\n")
   end
